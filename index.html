@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en-GH">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="GridWatch GH is a community electricity outage reporting, monitoring and safety advisory project for Ghana.">
+  <meta name="theme-color" content="#0F172A">
+  <title>Community power awareness | GridWatch GH</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/images/gridwatch-mark.svg">
+  <link rel="stylesheet" href="./assets/css/gridwatch-tokens.css">
+  <link rel="stylesheet" href="./assets/css/gridwatch-base.css">
+  <link rel="stylesheet" href="./assets/css/gridwatch-components.css">
+  <link rel="stylesheet" href="./assets/css/gridwatch-layout.css">
+  <script type="module" src="./assets/js/gridwatch-app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#/" aria-label="GridWatch GH home">
+        <img src="./assets/images/gridwatch-mark.svg" alt="" width="40" height="40">
+        <span>GridWatch <span class="brand-country">GH</span></span>
+      </a>
+      <button id="menu-toggle" class="button button--secondary menu-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation" hidden>Menu</button>
+      <nav id="primary-navigation" aria-label="Primary navigation">
+        <ul class="nav-list">
+          <li><a href="#/">Home</a></li>
+          <li><a href="#/about">About the project <span aria-hidden="true">↗</span></a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" tabindex="-1">
+    <p class="container startup-message">GridWatch GH · Community power awareness</p>
+    <noscript>
+      <div class="container alert alert--warning">
+        <h1>Community power awareness for Ghana</h1>
+        <p>GridWatch GH is a student project for community electricity reporting and safety information. Enable JavaScript to explore this foundation preview. Reporting and account features are not available yet.</p>
+      </div>
+    </noscript>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <a class="brand brand--small" href="#/">GridWatch <span class="brand-country">GH</span></a>
+        <p>Community awareness. Better preparedness.</p>
+      </div>
+      <div class="footer-note">
+        <p>A Web Technologies student project · Ghana</p>
+        <a href="#/about">Project scope &amp; service connection <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+  </footer>
+
+  <template id="home-template">
+    <section class="hero" aria-labelledby="home-title">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span> Made for communities in Ghana</p>
+          <h1 id="home-title" tabindex="-1">Local updates.<br>A clearer picture<br>of <span>your power.</span></h1>
+          <p class="hero-description">A community approach to understanding electricity outages, sharing local updates, and making safer backup power decisions.</p>
+          <a class="button button--primary" href="#/about">Discover the project <span aria-hidden="true">↗</span></a>
+          <p class="hero-note">Foundation preview · Community features are on the way.</p>
+        </div>
+        <figure class="neighbourhood-figure">
+          <div class="figure-heading"><span class="eyebrow">Connected by community</span><span class="figure-symbol" aria-hidden="true">+</span></div>
+          <img src="./assets/images/gridwatch-neighbourhood.svg" width="520" height="360" alt="Illustration of homes connected around a shared electricity pole.">
+          <figcaption>Every neighbourhood has a story.<br><strong>Shared updates can make it clearer.</strong></figcaption>
+          <span class="figure-caption">Concept illustration · Not live outage data</span>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section container" aria-labelledby="purpose-title">
+      <div class="section-heading">
+        <div><p class="eyebrow">The idea behind GridWatch</p><h2 id="purpose-title">Your neighbourhood.<br>A shared understanding.</h2></div>
+        <p>Designed to bring community reports and practical safety information together. These features will arrive in the next phases.</p>
+      </div>
+      <div class="grid grid--three">
+        <article class="card feature-card">
+          <span class="feature-number" aria-hidden="true">01 /</span>
+          <h3>Know what’s happening</h3>
+          <p>Find community power updates by city and neighbourhood, with clear statuses and timestamps.</p>
+          <span class="feature-label">Planned · Local power feed</span>
+        </article>
+        <article class="card feature-card">
+          <span class="feature-number" aria-hidden="true">02 /</span>
+          <h3>Add your perspective</h3>
+          <p>Share a power update and confirm eligible recent reports from people in your area.</p>
+          <span class="feature-label">Planned · Reports &amp; confirmations</span>
+        </article>
+        <article class="card feature-card">
+          <span class="feature-number" aria-hidden="true">03 /</span>
+          <h3>Prepare with confidence</h3>
+          <p>Explore safety guidance, energy-saving ideas and advice on using backup power responsibly.</p>
+          <span class="feature-label">Planned · Tips &amp; bookmarks</span>
+        </article>
+      </div>
+    </section>
+
+    <section class="container status-section" aria-labelledby="status-title">
+      <div><p class="eyebrow">A common language</p><h2 id="status-title">Three clear power statuses.</h2><p>A guide to the labels the project will use. These are definitions, not current conditions.</p></div>
+      <ul class="status-guide">
+        <li><span data-power-status="POWER_ON">Power available</span><p>Electricity is available at the reported location.</p></li>
+        <li><span data-power-status="OUTAGE">Power outage</span><p>The reported location has no electricity supply.</p></li>
+        <li><span data-power-status="LOW_VOLTAGE">Low voltage / unstable</span><p>The reported supply is weak or fluctuating.</p></li>
+      </ul>
+    </section>
+
+    <aside class="container community-note" aria-labelledby="community-note-title">
+      <span class="note-icon" aria-hidden="true">i</span>
+      <div><h2 id="community-note-title">Community information, with context.</h2><p>GridWatch GH is an academic project, not an electricity provider or emergency service. Community reports cannot guarantee present conditions or restoration times. Follow your electricity provider’s official guidance.</p></div>
+    </aside>
+  </template>
+
+  <template id="about-template">
+    <section class="container section page-intro" aria-labelledby="about-title">
+      <p class="eyebrow">About GridWatch GH</p>
+      <h1 id="about-title" tabindex="-1">Better informed.<br>Better prepared.</h1>
+      <p class="lead">The Community Power Outage Log &amp; Backup Planner is a Level 300 Computer Science Web Technologies examination project for Ghana.</p>
+    </section>
+    <div class="container about-grid">
+      <section class="card" aria-labelledby="how-title">
+        <p class="eyebrow">How it is intended to work</p>
+        <h2 id="how-title">Local knowledge, shared responsibly.</h2>
+        <ol class="steps">
+          <li><h3>Set your area</h3><p>A profile will connect your account to a city, neighbourhood and preferred backup power setup.</p></li>
+          <li><h3>Share and find updates</h3><p>Reports will describe power availability, outages or unstable supply, with notes or an estimated duration and a server timestamp.</p></li>
+          <li><h3>Build a clearer picture</h3><p>Eligible neighbours will be able to confirm recent reports. Administrator verification will remain separate from community confirmations.</p></li>
+          <li><h3>Keep useful guidance close</h3><p>Published safety tips and official advisories will be searchable, with bookmarks for signed-in users.</p></li>
+        </ol>
+      </section>
+      <div class="stack">
+        <section class="card phase-card" aria-labelledby="phase-title">
+          <p class="eyebrow">Current release</p><h2 id="phase-title">The foundation is here.</h2>
+          <p>This preview introduces the project, its visual language and navigation. Accounts, profiles, reports, safety tips, bookmarks and administration are planned for F1–F4.</p>
+          <p class="phase-caption">F0 · Frontend foundation</p>
+        </section>
+        <section class="card connection-card" aria-labelledby="connection-title">
+          <p class="eyebrow">Service connection</p><h2 id="connection-title">Check the connection.</h2>
+          <p>This optional check asks the project’s service whether it is responding. It does not submit a report or change any records.</p>
+          <div class="alert alert--info" role="status" aria-live="polite" aria-atomic="true" data-connection-message><p>Not checked yet. The first request may take a little longer while the service starts.</p></div>
+          <button class="button button--secondary" type="button" data-check-connection>Check connection <span aria-hidden="true">↗</span></button>
+        </section>
+      </div>
+    </div>
+    <aside class="container community-note" aria-labelledby="about-note-title"><span class="note-icon" aria-hidden="true">i</span><div><h2 id="about-note-title">An academic community project</h2><p>This project does not replace electricity provider notices or emergency assistance. No live power conditions are displayed in this foundation preview.</p></div></aside>
+  </template>
+
+  <template id="not-found-template">
+    <section class="container section not-found" aria-labelledby="not-found-title">
+      <p class="eyebrow">Page not found</p><h1 id="not-found-title" tabindex="-1">Let’s get you back.</h1>
+      <div data-empty-state></div>
+      <a class="button button--primary" href="#/">Return home <span aria-hidden="true">↗</span></a>
+    </section>
+  </template>
+</body>
+</html>
