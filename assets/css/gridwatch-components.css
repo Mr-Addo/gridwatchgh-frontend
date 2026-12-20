@@ -1,0 +1,49 @@
+.button { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-5); min-height: 48px; padding: .7rem 1.2rem; border: 1px solid transparent; border-radius: var(--radius-small); font-size: .9rem; font-weight: 700; line-height: 1.4; text-decoration: none; transition: background-color .15s ease; }
+.button--primary { background: var(--color-amber); color: var(--color-navy); }
+.button--primary:hover { background: #FBBF24; }
+.button--secondary { background: var(--color-surface); color: var(--color-navy); border-color: var(--color-control); }
+.button--secondary:hover { background: #F1F5F9; }
+.button--danger { background: var(--color-outage); color: white; }
+.button--danger:hover { background: #7F1D1D; }
+.button:disabled { opacity: .6; cursor: wait; }
+.card { min-width: 0; padding: var(--space-6); background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-medium); box-shadow: var(--shadow-soft); }
+.card h2 { font-size: 1.6rem; }
+.card h2 + p, .card h3 + p { margin-top: var(--space-4); color: var(--color-muted); }
+.card .eyebrow { margin-bottom: var(--space-4); color: var(--color-muted); }
+.status { display: inline-flex; align-items: center; gap: .6rem; padding: .3rem .7rem; border: 1px solid currentColor; border-radius: 999px; font-size: .8rem; line-height: 1.5; font-weight: 700; }
+.status::before { content: ""; flex: 0 0 .45rem; width: .45rem; height: .45rem; border-radius: 50%; background: currentColor; }
+.status--on { color: var(--color-on); background: var(--color-on-soft); }
+.status--outage { color: var(--color-outage); background: var(--color-outage-soft); }
+.status--unstable { color: var(--color-unstable); background: var(--color-unstable-soft); }
+.status--unknown { color: var(--color-muted); background: var(--color-background); }
+.alert { padding: var(--space-4); border: 1px solid currentColor; border-radius: var(--radius-small); font-size: .9rem; }
+.alert--info { color: var(--color-info); background: var(--color-info-soft); }
+.alert--success { color: var(--color-on); background: var(--color-on-soft); }
+.alert--warning { color: var(--color-unstable); background: var(--color-unstable-soft); }
+.alert--error { color: var(--color-outage); background: var(--color-outage-soft); }
+.loading { display: flex; gap: var(--space-3); align-items: center; }
+.spinner { display: inline-block; flex: 0 0 1rem; height: 1rem; width: 1rem; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: gridwatch-spin .8s linear infinite; }
+@keyframes gridwatch-spin { to { transform: rotate(360deg); } }
+.empty-state { padding-block: var(--space-6); }
+.empty-state h2 { font-size: 1.4rem; }
+.empty-state p { color: var(--color-muted); margin-top: var(--space-3); }
+/* F1+ form pattern: label[for], control[id], help/error IDs in aria-describedby. */
+.form-field { display: grid; gap: var(--space-2); }
+.form-field + .form-field { margin-top: var(--space-5); }
+.form-field label, .form-field legend { font-weight: 650; }
+.form-control { display: block; width: 100%; min-height: 48px; padding: .7rem .85rem; border: 1px solid var(--color-control); border-radius: var(--radius-small); background: var(--color-surface); color: var(--color-text); }
+.form-control::placeholder { color: var(--color-muted); opacity: 1; }
+textarea.form-control { min-height: 8rem; resize: vertical; }
+.form-control[aria-invalid="true"] { border: 2px solid var(--color-outage); }
+.form-control:disabled { background: var(--color-line); cursor: not-allowed; }
+.form-help, .form-error { font-size: .85rem; }
+.form-help { color: var(--color-muted); }
+.form-error { color: var(--color-outage); }
+fieldset { min-width: 0; margin: 0; padding: var(--space-5); border: 1px solid var(--color-control); border-radius: var(--radius-small); }
+/* Wrap tables in a labelled, keyboard-focusable .table-scroll region. */
+.table-scroll { max-width: 100%; overflow-x: auto; border: 1px solid var(--color-line); border-radius: var(--radius-small); }
+.data-table { width: 100%; border-collapse: collapse; text-align: left; background: var(--color-surface); }
+.data-table caption { padding: var(--space-4); text-align: left; font-weight: 700; }
+.data-table th, .data-table td { padding: var(--space-4); border-bottom: 1px solid var(--color-line); vertical-align: top; }
+.data-table th { background: var(--color-background); font-size: .85rem; }
+.data-table tr:last-child td { border-bottom: 0; }
