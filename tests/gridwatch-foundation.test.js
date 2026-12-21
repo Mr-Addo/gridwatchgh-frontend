@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { getConfig } from '../assets/js/gridwatch-config.js';
 import { resolveRoute, startRouter } from '../assets/js/gridwatch-router.js';
-import { element, emptyState, loadingIndicator, showMessage, statusIndicator } from '../assets/js/gridwatch-ui.js';
+import { categoryLabel, element, emptyState, loadingIndicator, showMessage, statusIndicator } from '../assets/js/gridwatch-ui.js';
 
 test('loopback hosts select the local API; GitHub Pages and other hosts select Render', () => {
   for (const hostname of ['localhost', 'LOCALHOST', '127.0.0.1', '[::1]', '::1']) {
@@ -95,6 +95,13 @@ test('status and loading indicators contain text, with unknown status fallback',
   const loading = loadingIndicator('Checking…');
   assert.equal(loading.textContent, 'Checking…');
   assert.equal(loading.children[0].attributes['aria-hidden'], 'true');
+});
+
+test('category labels are readable while arbitrary server-supported values remain displayable', () => {
+  assert.equal(categoryLabel('OUTAGE_PLANNING'), 'Outage planning');
+  assert.equal(categoryLabel(' backup_power '), 'Backup power');
+  assert.equal(categoryLabel('HOUSEHOLD_PREPAREDNESS'), 'Household preparedness');
+  assert.equal(categoryLabel(''), 'Uncategorised');
 });
 
 test('design token text pairs meet WCAG AA normal-text contrast', async () => {

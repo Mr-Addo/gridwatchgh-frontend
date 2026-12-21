@@ -10,7 +10,7 @@ const auth = createAuthStore({ api, storage: window.sessionStorage });
 const outlet = document.querySelector('#main-content');
 const menuButton = document.querySelector('#menu-toggle');
 const navigation = document.querySelector('#primary-navigation');
-const mobile = window.matchMedia('(max-width: 40rem)');
+const mobile = window.matchMedia('(max-width: 70rem)');
 
 function closeMenu({ restoreFocus = false } = {}) {
   menuButton.setAttribute('aria-expanded', 'false');
@@ -32,6 +32,7 @@ function renderNavigation(user) {
   navigation.querySelectorAll('[data-guest-nav]').forEach((item) => { item.hidden = signedIn; });
   navigation.querySelectorAll('[data-auth-nav]').forEach((item) => { item.hidden = !signedIn; });
   navigation.querySelectorAll('[data-admin-nav]').forEach((item) => { item.hidden = !isAdmin; });
+  navigation.querySelector('[data-admin-group]').hidden = !isAdmin;
 }
 
 menuButton.addEventListener('click', () => {

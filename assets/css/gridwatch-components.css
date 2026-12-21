@@ -1,13 +1,13 @@
 .button { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-5); min-height: 48px; padding: .7rem 1.2rem; border: 1px solid transparent; border-radius: var(--radius-small); font-size: .9rem; font-weight: 700; line-height: 1.4; text-decoration: none; transition: background-color .15s ease; }
 .button--primary { background: var(--color-amber); color: var(--color-navy); }
-.button--primary:hover { background: #FBBF24; }
+.button--primary:hover { background: var(--color-amber-hover); }
 .button--secondary { background: var(--color-surface); color: var(--color-navy); border-color: var(--color-control); }
-.button--secondary:hover { background: #F1F5F9; }
-.button--on-dark { background: transparent; color: white; border-color: #94A3B8; }
-.button--on-dark:hover { background: #1E293B; border-color: white; }
+.button--secondary:hover { background: var(--color-info-soft); }
+.button--on-dark { background: transparent; color: var(--color-surface); border-color: var(--color-line-dark); }
+.button--on-dark:hover { background: var(--color-dark-surface); border-color: var(--color-surface); }
 .button--danger { background: var(--color-outage); color: white; }
-.button--danger:hover { background: #7F1D1D; }
-.button:disabled { opacity: .6; cursor: wait; }
+.button--danger:hover { background: var(--color-outage-hover); }
+.button:disabled { opacity: .6; cursor: not-allowed; }
 .card { min-width: 0; padding: var(--space-6); background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-medium); box-shadow: var(--shadow-soft); }
 .card h2 { font-size: 1.6rem; }
 .card h2 + p, .card h3 + p { margin-top: var(--space-4); color: var(--color-muted); }
@@ -34,6 +34,8 @@
 .form-field + .form-field { margin-top: var(--space-5); }
 .form-field label, .form-field legend { font-weight: 650; }
 .form-control { display: block; width: 100%; min-height: 48px; padding: .7rem .85rem; border: 1px solid var(--color-control); border-radius: var(--radius-small); background: var(--color-surface); color: var(--color-text); }
+.form-control:is(select) { height: 48px; padding: .5rem 2.5rem .5rem .85rem; line-height: 1.25; appearance: auto; cursor: pointer; }
+.form-control:hover:not(:disabled), .form-control:focus-visible { border-color: var(--color-royal-indigo); }
 .form-control::placeholder { color: var(--color-muted); opacity: 1; }
 textarea.form-control { min-height: 8rem; resize: vertical; }
 .form-control[aria-invalid="true"] { border: 2px solid var(--color-outage); }
@@ -107,7 +109,7 @@ fieldset { min-width: 0; margin: 0; padding: var(--space-5); border: 1px solid v
 .tip-content { padding: var(--space-4); border-left: 3px solid var(--color-amber); background: var(--color-background); white-space: pre-wrap; }
 .tip-meta { color: var(--color-muted); font-size: .85rem; }
 .tip-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); padding-top: var(--space-4); border-top: 1px solid var(--color-line); }
-.tip-actions .form-help { min-width: 12rem; }
+.tip-actions .form-help { min-width: 12rem; max-width: 32rem; }
 .tip-list { min-width: 0; }
 .admin-report-card, .admin-tip-card { border-left: 4px solid var(--color-amber); }
 .admin-report-actions { align-items: flex-start; }
@@ -120,3 +122,12 @@ fieldset { min-width: 0; margin: 0; padding: var(--space-5); border: 1px solid v
 .form-check { display: flex; align-items: center; gap: var(--space-3); }
 .form-check input { width: 1.2rem; height: 1.2rem; accent-color: var(--color-navy); }
 .form-check label { cursor: pointer; }
+
+@media (max-width: 40rem) {
+  .card { padding: var(--space-4); }
+  .tip-card-header, .report-card-header { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+  .tip-official, .report-card-header .status { justify-self: start; max-width: 100%; }
+  .form-actions, .report-actions .button-row, .tip-actions { align-items: stretch; flex-direction: column; }
+  .form-actions .button, .report-actions .button-row .button, .tip-actions .button { width: 100%; }
+  .tip-actions .form-help { min-width: 0; }
+}

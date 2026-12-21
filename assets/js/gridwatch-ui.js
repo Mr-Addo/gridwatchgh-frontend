@@ -13,6 +13,22 @@ const statuses = Object.freeze({
   LOW_VOLTAGE: { label: 'Low voltage / unstable', className: 'status--unstable' },
 });
 
+const categories = Object.freeze({
+  SAFETY: 'Safety',
+  ENERGY_SAVING: 'Energy saving',
+  BACKUP_POWER: 'Backup power',
+  BATTERY_CARE: 'Battery care',
+  OUTAGE_PLANNING: 'Outage planning',
+});
+
+export function categoryLabel(value, fallback = 'Uncategorised') {
+  if (typeof value !== 'string' || !value.trim()) return fallback;
+  const normalized = value.trim().toUpperCase();
+  if (Object.hasOwn(categories, normalized)) return categories[normalized];
+  return normalized.split('_').map((part) => part.toLowerCase()).join(' ')
+    .replace(/^./, (character) => character.toUpperCase());
+}
+
 export function statusIndicator(value) {
   const status = Object.hasOwn(statuses, value)
     ? statuses[value] : { label: 'Status unknown', className: 'status--unknown' };

@@ -28,7 +28,7 @@ import {
   isTipPage,
   officialTipLabel,
 } from './gridwatch-tips.js';
-import { element, emptyState, loadingIndicator, showMessage, statusIndicator } from './gridwatch-ui.js';
+import { categoryLabel, element, emptyState, loadingIndicator, showMessage, statusIndicator } from './gridwatch-ui.js';
 
 function formValues(form, fields) {
   return Object.fromEntries(fields.map((field) => [field, form.elements.namedItem(field)?.value ?? '']));
@@ -321,7 +321,7 @@ function createTipCard(tip, { auth, bookmarked = false, onBookmarkChange } = {})
   const header = element('div', { className: 'tip-card-header' });
   const heading = element('div', { className: 'tip-card-heading' });
   heading.append(
-    element('p', { text: tipText(tip?.category, 'Uncategorised'), className: 'eyebrow tip-category' }),
+    element('p', { text: categoryLabel(tip?.category), className: 'eyebrow tip-category' }),
     element('h3', { text: title }),
   );
   header.append(heading, element('span', {
@@ -1097,7 +1097,7 @@ function createAdminTipCard(tip, { auth, reload }) {
   const card = element('article', { className: 'card tip-card admin-tip-card' });
   const header = element('div', { className: 'tip-card-header' });
   const heading = element('div', { className: 'tip-card-heading' });
-  heading.append(element('p', { text: tip.category || 'Uncategorised', className: 'eyebrow tip-category' }), element('h3', { text: tip.title || 'Untitled advisory' }));
+  heading.append(element('p', { text: categoryLabel(tip.category), className: 'eyebrow tip-category' }), element('h3', { text: tip.title || 'Untitled advisory' }));
   header.append(heading, element('span', { text: tip.isOfficial === true ? 'Official advisory' : 'General educational tip', className: `tip-official${tip.isOfficial === true ? ' tip-official--official' : ''}` }));
   card.append(header, element('p', { text: tip.content || 'No content was supplied.', className: 'tip-content' }));
   card.append(element('p', { text: `Created: ${formatTimestamp(tip.createdAt)} · Updated: ${formatTimestamp(tip.updatedAt)}`, className: 'tip-meta' }));
@@ -1117,6 +1117,8 @@ function createAdminTipCard(tip, { auth, reload }) {
     const label = element('label', { text: labelText });
     const control = type === 'textarea' ? element('textarea', { className: 'form-control' }) : element('input', { className: 'form-control' });
     control.name = name;
+    control.id = `admin-tip-edit-${name}-${tip.id}`;
+    label.htmlFor = control.id;
     control.value = value || '';
     if (maxLength) control.maxLength = maxLength;
     label.append(control);
@@ -1128,10 +1130,12 @@ function createAdminTipCard(tip, { auth, reload }) {
   const content = field('Content', 'content', tip.content, 'textarea', 10_000);
   const publishedWrapper = element('div', { className: 'form-field form-check' });
   const published = element('input');
+  published.id = `admin-tip-edit-published-${tip.id}`;
   published.type = 'checkbox';
   published.name = 'isPublished';
   published.checked = tip.isPublished === true;
   publishedWrapper.append(published, element('label', { text: published.checked ? 'Published' : 'Unpublished' }));
+  publishedWrapper.querySelector('label').htmlFor = published.id;
   const save = element('button', { text: 'Save advisory changes', className: 'button button--secondary' });
   save.type = 'submit';
   const editMessage = element('span', { className: 'form-help' });
