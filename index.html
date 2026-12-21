@@ -26,6 +26,10 @@
         <ul class="nav-list">
           <li><a href="#/">Home</a></li>
           <li><a href="#/about">About the project <span aria-hidden="true">↗</span></a></li>
+          <li data-guest-nav><a href="#/register">Register</a></li>
+          <li data-guest-nav><a href="#/login">Login</a></li>
+          <li data-auth-nav hidden><a href="#/profile">Profile</a></li>
+          <li data-auth-nav hidden><button class="nav-button" type="button" data-logout>Logout</button></li>
         </ul>
       </nav>
     </div>
@@ -135,8 +139,8 @@
       <div class="stack">
         <section class="card phase-card" aria-labelledby="phase-title">
           <p class="eyebrow">Current release</p><h2 id="phase-title">The foundation is here.</h2>
-          <p>This preview introduces the project, its visual language and navigation. Accounts, profiles, reports, safety tips, bookmarks and administration are planned for F1–F4.</p>
-          <p class="phase-caption">F0 · Frontend foundation</p>
+          <p>This preview introduces the project, its visual language, navigation and account profiles. Reports, safety tips, bookmarks and administration are planned for later phases.</p>
+          <p class="phase-caption">F1 · Accounts and profiles</p>
         </section>
         <section class="card connection-card" aria-labelledby="connection-title">
           <p class="eyebrow">Service connection</p><h2 id="connection-title">Check the connection.</h2>
@@ -147,6 +151,136 @@
       </div>
     </div>
     <aside class="container community-note" aria-labelledby="about-note-title"><span class="note-icon" aria-hidden="true">i</span><div><h2 id="about-note-title">An academic community project</h2><p>This project does not replace electricity provider notices or emergency assistance. No live power conditions are displayed in this foundation preview.</p></div></aside>
+  </template>
+
+  <template id="register-template">
+    <section class="container section auth-page" aria-labelledby="register-title">
+      <div class="auth-intro">
+        <p class="eyebrow">Join the community</p>
+        <h1 id="register-title" tabindex="-1">Create your GridWatch account.</h1>
+        <p class="lead">Set up a profile for your city and neighbourhood. You can complete or change these details later.</p>
+      </div>
+      <form class="card form-card" data-register-form novalidate>
+        <div class="alert alert--info form-message" data-form-message role="status" aria-live="polite" aria-atomic="true" hidden></div>
+        <div class="form-field">
+          <label for="register-full-name">Full name</label>
+          <input class="form-control" id="register-full-name" name="fullName" type="text" autocomplete="name" maxlength="120" required aria-describedby="register-full-name-help register-full-name-error">
+          <span class="form-help" id="register-full-name-help">Use the name you want to appear on your account.</span>
+          <span class="form-error" id="register-full-name-error"></span>
+        </div>
+        <div class="form-field">
+          <label for="register-email">Email address</label>
+          <input class="form-control" id="register-email" name="email" type="email" autocomplete="email" maxlength="254" required aria-describedby="register-email-error">
+          <span class="form-error" id="register-email-error"></span>
+        </div>
+        <div class="form-field">
+          <label for="register-password">Password</label>
+          <input class="form-control" id="register-password" name="password" type="password" autocomplete="new-password" maxlength="72" required aria-describedby="register-password-help register-password-error">
+          <span class="form-help" id="register-password-help">At least 8 characters and no more than 72 UTF-8 bytes.</span>
+          <span class="form-error" id="register-password-error"></span>
+        </div>
+        <div class="form-field">
+          <label for="register-confirm-password">Confirm password</label>
+          <input class="form-control" id="register-confirm-password" name="confirmPassword" type="password" autocomplete="new-password" maxlength="72" required aria-describedby="register-confirm-password-error">
+          <span class="form-error" id="register-confirm-password-error"></span>
+        </div>
+        <div class="form-divider"><span>Profile details</span><span>Optional for now</span></div>
+        <div class="form-field">
+          <label for="register-city">City</label>
+          <input class="form-control" id="register-city" name="city" type="text" autocomplete="address-level2" maxlength="120" aria-describedby="register-city-error">
+          <span class="form-error" id="register-city-error"></span>
+        </div>
+        <div class="form-field">
+          <label for="register-neighborhood">Neighbourhood</label>
+          <input class="form-control" id="register-neighborhood" name="neighborhood" type="text" autocomplete="address-level3" maxlength="120" aria-describedby="register-neighborhood-error">
+          <span class="form-error" id="register-neighborhood-error"></span>
+        </div>
+        <div class="form-field">
+          <label for="register-backup-setup">Preferred backup power setup</label>
+          <input class="form-control" id="register-backup-setup" name="preferredBackupPowerSetup" type="text" maxlength="160" aria-describedby="register-backup-setup-error">
+          <span class="form-error" id="register-backup-setup-error"></span>
+        </div>
+        <button class="button button--primary form-submit" type="submit">Create account <span aria-hidden="true">↗</span></button>
+        <p class="form-footnote">Already have an account? <a href="#/login">Sign in</a>.</p>
+      </form>
+    </section>
+  </template>
+
+  <template id="login-template">
+    <section class="container section auth-page" aria-labelledby="login-title">
+      <div class="auth-intro">
+        <p class="eyebrow">Welcome back</p>
+        <h1 id="login-title" tabindex="-1">Sign in to GridWatch.</h1>
+        <p class="lead">Use the same sign-in page for community and administrator accounts.</p>
+      </div>
+      <form class="card form-card form-card--compact" data-login-form novalidate>
+        <div class="alert alert--info form-message" data-form-message role="status" aria-live="polite" aria-atomic="true" hidden></div>
+        <div class="form-field">
+          <label for="login-email">Email address</label>
+          <input class="form-control" id="login-email" name="email" type="email" autocomplete="email" maxlength="254" required aria-describedby="login-email-error">
+          <span class="form-error" id="login-email-error"></span>
+        </div>
+        <div class="form-field">
+          <label for="login-password">Password</label>
+          <div class="password-control">
+            <input class="form-control" id="login-password" name="password" type="password" autocomplete="current-password" maxlength="72" required aria-describedby="login-password-error">
+            <button class="password-toggle" type="button" data-password-toggle aria-controls="login-password" aria-pressed="false">Show password</button>
+          </div>
+          <span class="form-error" id="login-password-error"></span>
+        </div>
+        <button class="button button--primary form-submit" type="submit">Sign in <span aria-hidden="true">↗</span></button>
+        <p class="form-footnote">New to GridWatch? <a href="#/register">Create an account</a>.</p>
+      </form>
+    </section>
+  </template>
+
+  <template id="profile-template">
+    <section class="container section profile-page" aria-labelledby="profile-title">
+      <div class="page-intro">
+        <p class="eyebrow">Your account</p>
+        <h1 id="profile-title" tabindex="-1">Your profile.</h1>
+        <p class="lead">Keep your location and backup power preferences ready for future community features.</p>
+      </div>
+      <div class="profile-grid">
+        <section class="card profile-summary" aria-labelledby="profile-summary-title">
+          <p class="eyebrow">Account details</p>
+          <h2 id="profile-summary-title" data-profile-name>Loading profile…</h2>
+          <dl class="profile-details">
+            <div><dt>Email</dt><dd data-profile-email>Loading…</dd></div>
+            <div><dt>Role</dt><dd data-profile-role>Loading…</dd></div>
+          </dl>
+          <div class="empty-state profile-empty" data-profile-empty hidden></div>
+        </section>
+        <form class="card form-card" data-profile-form novalidate>
+          <div class="alert alert--info form-message" data-form-message role="status" aria-live="polite" aria-atomic="true"><span data-profile-loading>Loading your profile…</span></div>
+          <p class="form-intro">Email address, role and account identifiers are managed by the service and cannot be edited here.</p>
+          <div class="form-field">
+            <label for="profile-full-name">Full name</label>
+            <input class="form-control" id="profile-full-name" name="fullName" type="text" autocomplete="name" maxlength="120" required aria-describedby="profile-full-name-error">
+            <span class="form-error" id="profile-full-name-error"></span>
+          </div>
+          <div class="form-field">
+            <label for="profile-city">City</label>
+            <input class="form-control" id="profile-city" name="city" type="text" autocomplete="address-level2" maxlength="120" aria-describedby="profile-city-error">
+            <span class="form-error" id="profile-city-error"></span>
+          </div>
+          <div class="form-field">
+            <label for="profile-neighborhood">Neighbourhood</label>
+            <input class="form-control" id="profile-neighborhood" name="neighborhood" type="text" autocomplete="address-level3" maxlength="120" aria-describedby="profile-neighborhood-error">
+            <span class="form-error" id="profile-neighborhood-error"></span>
+          </div>
+          <div class="form-field">
+            <label for="profile-backup-setup">Preferred backup power setup</label>
+            <input class="form-control" id="profile-backup-setup" name="preferredBackupPowerSetup" type="text" maxlength="160" aria-describedby="profile-backup-setup-error">
+            <span class="form-error" id="profile-backup-setup-error"></span>
+          </div>
+          <div class="form-actions">
+            <button class="button button--primary" type="submit">Save changes</button>
+            <button class="button button--secondary" type="button" data-profile-cancel>Cancel</button>
+          </div>
+        </form>
+      </div>
+    </section>
   </template>
 
   <template id="not-found-template">

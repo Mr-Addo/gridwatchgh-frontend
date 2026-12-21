@@ -20,9 +20,12 @@ test('loopback hosts select the local API; GitHub Pages and other hosts select R
 test('router resolves default, known and unknown hashes without interpreting input as HTML', () => {
   for (const hash of ['', '#', '#/']) assert.equal(resolveRoute(hash).name, 'home');
   assert.equal(resolveRoute('#/about').name, 'about');
-  for (const hash of ['#/login', '#/about/extra', '#<script>', '#/%invalid', '#/toString', '#/__proto__']) {
+  for (const hash of ['#/about/extra', '#<script>', '#/%invalid', '#/toString', '#/__proto__']) {
     assert.equal(resolveRoute(hash).name, 'not-found');
   }
+  assert.equal(resolveRoute('#/register').name, 'register');
+  assert.equal(resolveRoute('#/login').name, 'login');
+  assert.equal(resolveRoute('#/profile').name, 'profile');
 });
 
 test('router renders on startup, follows hash changes, and removes its listener', () => {

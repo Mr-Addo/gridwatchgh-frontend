@@ -1,10 +1,12 @@
-import { getConfig } from './gridwatch-config.js';
 import { createApiClient } from './gridwatch-api.js';
-import { startRouter } from './gridwatch-router.js';
+import { createAuthStore } from './gridwatch-auth.js';
+import { getConfig } from './gridwatch-config.js';
+import { resolveRoute, startRouter } from './gridwatch-router.js';
 import { renderView } from './gridwatch-views.js';
 
 const config = getConfig();
 const api = createApiClient({ baseUrl: config.apiBaseUrl, timeoutMs: config.requestTimeoutMs });
+const auth = createAuthStore({ api, storage: window.sessionStorage });
 const outlet = document.querySelector('#main-content');
 const menuButton = document.querySelector('#menu-toggle');
 const navigation = document.querySelector('#primary-navigation');
@@ -24,13 +26,24 @@ function adaptNavigation() {
   if (!mobile.matches && menuHadFocus) navigation.querySelector('a').focus();
 }
 
+function renderNavigation(user) {
+  const signedIn = Boolean(user);
+  navigation.querySelectorAll('[data-guest-nav]').forEach((item) => { item.hidden = signedIn; });
+  navigation.querySelectorAll('[data-auth-nav]').forEach((item) => { item.hidden = !signedIn; });
+}
+
 menuButton.addEventListener('click', () => {
   const expanded = menuButton.getAttribute('aria-expanded') === 'true';
   menuButton.setAttribute('aria-expanded', String(!expanded));
   navigation.hidden = expanded;
 });
 navigation.addEventListener('click', (event) => {
-  if (event.target.closest('a') && mobile.matches) closeMenu({ restoreFocus: true });
+  const link = event.target.closest('a');
+  if (link && mobile.matches) closeMenu({ restoreFocus: true });
+  if (event.target.closest('[data-logout]')) {
+    auth.clearSession('You have been signed out.');
+    window.location.hash = '#/login';
+  }
 });
 document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape' && menuButton.getAttribute('aria-expanded') === 'true') {
@@ -40,7 +53,6 @@ document.addEventListener('keydown', (event) => {
 mobile.addEventListener('change', adaptNavigation);
 adaptNavigation();
 
-// The skip link changes focus without competing with hash routes or history.
 document.querySelector('.skip-link').addEventListener('click', (event) => {
   event.preventDefault();
   outlet.focus();
@@ -49,18 +61,40 @@ document.querySelector('.skip-link').addEventListener('click', (event) => {
 
 let disposeView = () => {};
 let firstRender = true;
-startRouter((route) => {
+
+function navigate(route) {
+  if (route.name === 'profile' && !auth.getUser()) {
+    auth.setNotice('Please sign in to view your profile.');
+    if (window.location.hash !== '#/login') window.location.hash = '#/login';
+    return;
+  }
   disposeView();
   closeMenu();
-  disposeView = renderView(route, outlet, { api });
+  disposeView = renderView(route, outlet, { api, auth });
   document.title = `${route.title} | GridWatch GH`;
   navigation.querySelectorAll('a').forEach((link) => {
     if (link.hash === `#${route.path}`) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   });
   if (!firstRender) {
-    outlet.querySelector('h1').focus({ preventScroll: true });
+    outlet.querySelector('h1')?.focus({ preventScroll: true });
     window.scrollTo({ top: 0, behavior: 'instant' });
   }
   firstRender = false;
-});
+}
+
+async function initialize() {
+  renderNavigation(null);
+  await auth.restore();
+  renderNavigation(auth.getUser());
+  auth.subscribe(({ user }) => {
+    renderNavigation(user);
+    if (!user && resolveRoute(window.location.hash).name === 'profile') {
+      auth.setNotice('Your session has expired. Please sign in again.');
+      window.location.hash = '#/login';
+    }
+  });
+  startRouter(navigate);
+}
+
+initialize();
