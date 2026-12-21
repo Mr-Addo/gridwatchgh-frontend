@@ -4,7 +4,7 @@
 
 ### Request and role
 
-The student requested F0 implementation using semantic HTML5, modern CSS3 and vanilla JavaScript ES modules, with no build framework or production writes. Codex acted as an implementation assistant. The student remains responsible for understanding, reviewing and manually verifying the work and for their own academic reflection.
+I requested F0 implementation using semantic HTML5, modern CSS3 and vanilla JavaScript ES modules, with no build framework or production writes. Codex acted as an implementation assistant. I remain responsible for understanding, reviewing and manually verifying the work and for my own academic reflection.
 
 ### Evidence consulted before changes
 
@@ -409,4 +409,71 @@ Based on this evidence, F5-01 through F5-04, F5-06, F5-07 and F5-08 are locally 
 
 ### Remaining limitations
 
-The confirmation action can reappear after refresh because the public feed does not expose user-scoped confirmation state; duplicate prevention remains server-authoritative. Comprehensive WCAG and screen-reader testing, broader browser and zoom testing, unverified live API edge cases, pagination testing and GitHub Pages deployment remain pending. No production integration or comprehensive accessibility compliance is claimed. The local public feed and safety-tip state were restored to 0 reports and 10 published items after verification.
+The confirmation action can reappear after refresh because the public feed does not expose user-scoped confirmation state; duplicate prevention remains server-authoritative. Comprehensive WCAG and screen-reader testing, broader browser and zoom testing, unverified live API edge cases and pagination testing remain pending in this local-only record. The final production integration and GitHub Pages checks are recorded in the dated submission section below. No comprehensive accessibility compliance is claimed. The local public feed and safety-tip state were restored to 0 reports and 10 published items after verification.
+
+## 2026-12-21 — Final academic submission and production verification
+
+### Attribution and scope
+
+I made the project, design and submission decisions and personally carried out the local and production verification recorded here. ChatGPT/Codex assisted with implementation analysis, frontend code, testing support and documentation preparation. Codex did not replace my review of the examination requirements, backend contract or running application, and no AI-generated result is presented as independent personal work.
+
+This review changed only [README.md](./README.md), [REQUIREMENTS.md](./REQUIREMENTS.md) and [AI_LOG.md](./AI_LOG.md). No HTML, CSS, JavaScript, assets, tests, dependencies, backend files, database records, credentials, deployment configuration or Git history were modified.
+
+### Personal design reflection
+
+During development, I noticed that the four homepage feature cards would look more balanced in a two-column layout on desktop screens. I chose a 2×2 arrangement while keeping the cards stacked vertically on smaller screens to maintain readability and ease of navigation. This helped me understand how responsive design can improve both the visual appearance and usability of a website.
+
+This was my own design decision. Codex assisted with the CSS implementation, and I personally verified the resulting desktop and mobile layouts.
+
+### Production verification performed personally
+
+- I configured GitHub Pages to deploy from `main` and the repository root, with HTTPS enforced. The initial Pages build and deployment workflow succeeded.
+- I verified the deployed website in desktop Safari and at a simulated **390 × 844** viewport. Navigation, responsive layout, page refreshes and relative assets worked as expected.
+- The live About connection check succeeded. Render health returned HTTP `200` with `status: ok` and `database: connected`. The permitted GitHub Pages origin returned HTTP `200` with the correct CORS header; a disallowed origin returned HTTP `403`.
+- I completed production checks for registration, login, profile persistence, protected routes, outage reporting, public feed/filtering, community confirmation and duplicate prevention, area summaries, safety-tip filtering/search, bookmarks and account isolation.
+- I verified administrator authentication, dashboard metrics, report verification, soft removal, retained history, advisory creation/editing/publication/unpublication and final public/mobile browser behavior.
+- The production demonstration report used a fictional area and was explicitly labelled as simulated academic testing.
+
+### Final production dataset
+
+- 3 registered users.
+- 0 public outage reports.
+- 0 active outage areas.
+- 9 published safety tips.
+- 10 total administrator tips/advisories.
+- 1 unpublished advisory.
+- 1 removed demonstration report retained in history.
+- Resident One has 0 bookmarks; Resident Two has 1 bookmark.
+
+### Final terminal evidence
+
+- Frontend main commit: `617fd13`.
+- Backend main commit: `3a20ad1`.
+- Frontend automated tests: **54/54 passed**.
+- Backend automated tests: **92/92 passed**.
+- Backend `npm audit`: **0 reported vulnerabilities**.
+- Frontend static checker: passed across **19 JavaScript modules**.
+- Both repositories passed Git whitespace checks and were clean before the documentation branches were created.
+
+The frontend test record distinguishes the initial sandbox loopback restriction from the successful rerun: the first attempt blocked the preview test before assertions, while the approved rerun with loopback access passed all 54 tests. The backend final documentation changes were subsequently verified personally with 92/92 tests, zero reported audit vulnerabilities and passing `git diff --check`.
+
+For this final documentation-only review, the exact commands `node --test`, `node scripts/gridwatch-check.mjs` and `git diff --check` were attempted. The first two exact commands stopped before application checks because the managed Node process could not read `/System/Library/OpenSSL//openssl.cnf`; the exact Git command could not start because macOS Xcode Command Line Tools are unavailable. The approved rerun using `env OPENSSL_CONF=/dev/null node --test` passed **54/54**, and `env OPENSSL_CONF=/dev/null node scripts/gridwatch-check.mjs` passed across **19 JavaScript modules**. This is an environment restriction, not an application test failure. All edits made in this review were limited to the three Markdown files named above; repository-level Git confirmation was unavailable because of the missing developer tools.
+
+### Demonstration-account boundary
+
+The production demonstration identities are documented without passwords: `demo.resident1.gridwatch@example.com`, `demo.resident2.gridwatch@example.com` and `admin.gridwatch@example.com`. Passwords are supplied privately through KOSI during examination submission. Local verification used separate local accounts; no password, JWT secret, database credential or environment value is recorded here.
+
+### Current limitations
+
+The confirmation button can reappear after refresh because the public feed does not expose user-scoped confirmation state; duplicate prevention remains server-authoritative. Comprehensive WCAG and screen-reader testing, broader browser and zoom/reflow testing, unverified live API edge cases, pagination testing and remaining hosting/platform constraints remain limitations. The evidence above does not establish full accessibility compliance, exhaustive browser compatibility or complete production readiness.
+
+## 2026-12-21 — Final documentation-branch verification
+
+I personally completed the final frontend terminal verification after the application baseline commit and before the forthcoming documentation commit. The verified application baseline is frontend `617fd13`; any later documentation commit is separate and does not alter that implementation baseline.
+
+- `node --test`: **54/54 passed**, with zero failed or skipped.
+- `node scripts/gridwatch-check.mjs`: passed across **19 JavaScript modules**.
+- `git diff --check`: passed.
+- Only `README.md`, `REQUIREMENTS.md` and `AI_LOG.md` were modified in the frontend repository.
+
+These successful personal checks resolved the earlier Codex environment restrictions recorded in the historical entries, including the sandbox loopback restriction that blocked the preview test before assertions. The restriction remains historical evidence, not an application test failure. No passwords, JWTs, database credentials, secrets or environment values were retrieved or recorded.

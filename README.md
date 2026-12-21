@@ -2,12 +2,19 @@
 
 Community electricity outage reporting, monitoring and safety advisory application for Ghana. A Level 300 Computer Science Web Technologies examination project.
 
-**Current phase: F5 — Styling, accessibility and final polish.** F0's landing page, F1 account/profile functionality, F2 power-reporting functionality, F3 safety tips/bookmarks and F4 administration remain available. F5 refines the independently branded visual system, grouped navigation, responsive layouts, category presentation and accessibility foundations without changing the API contract. Comprehensive accessibility, additional edge cases and deployed-origin acceptance remain pending.
+**Current phase: F5 — Styling, accessibility and final polish.** F0's landing page, F1 account/profile functionality, F2 power-reporting functionality, F3 safety tips/bookmarks, F4 administration and the final deployed verification remain available. F5 refines the independently branded visual system, grouped navigation, responsive layouts, category presentation and accessibility foundations without changing the API contract. Comprehensive accessibility and selected edge cases remain limitations; they are not claimed as complete.
 
 - Frontend repository: <https://github.com/Mr-Addo/gridwatchgh-frontend>
 - Backend repository: <https://github.com/Mr-Addo/gridwatchgh-backend>
-- Planned frontend deployment: <https://mr-addo.github.io/gridwatchgh-frontend/>
-- Working branch supplied by the student: `feature/f4-gridwatch-admin`.
+- Live frontend: <https://mr-addo.github.io/gridwatchgh-frontend/>
+- Live backend API: <https://gridwatchgh-backend.onrender.com/api>
+- Final documentation branch: `docs/final-submission`.
+
+## Technologies and repositories
+
+- **Frontend:** semantic HTML5, CSS3, vanilla JavaScript ES modules, Fetch, CSS Grid and Node.js built-in test tooling. No framework, build step or runtime dependency is required.
+- **Backend:** Node.js, Express, PostgreSQL, JWT bearer authentication, bcrypt, Helmet, exact-origin CORS and Supertest-based tests. Backend details are maintained in the sibling repository.
+- **Repositories:** [frontend GitHub repository](https://github.com/Mr-Addo/gridwatchgh-frontend) and [backend GitHub repository](https://github.com/Mr-Addo/gridwatchgh-backend).
 
 ## Run locally
 
@@ -23,7 +30,17 @@ Open <http://127.0.0.1:5500/>. Stop the preview with Ctrl+C. `npm start` is an e
 
 To exercise the GitHub Pages directory structure locally, open <http://127.0.0.1:5500/gridwatchgh-frontend/>. This still selects the local API because environment selection uses the hostname.
 
-The landing and About views work with the backend offline. To test a successful local connection, F1 account flow, F2 outage flow or F3 tips/bookmark flow, the student must independently have the existing backend running at `http://localhost:3000`; follow its own README and private configuration. F3 does not run migrations, seeds or backend commands. Use port **5500** for the frontend, which matches the backend's documented development CORS origins. Do not open the HTML using `file://`; browsers restrict ES modules and requests on that scheme.
+The landing and About views work with the backend offline. To test a successful local connection, account flow, outage flow, tips/bookmarks or administration, run the existing backend separately at `http://localhost:3000`; follow its own README and private configuration. This frontend does not run migrations, seeds or backend commands. Use port **5500** for the frontend, which matches the backend's documented development CORS origins. Do not open the HTML using `file://`; browsers restrict ES modules and requests on that scheme.
+
+### Demonstration accounts
+
+The following are production demonstration identities only:
+
+- `demo.resident1.gridwatch@example.com`
+- `demo.resident2.gridwatch@example.com`
+- `admin.gridwatch@example.com`
+
+Passwords are provided privately through KOSI during examination submission and are intentionally not documented here. These production accounts must not be copied into local configuration. Local verification should use separate local test accounts and the locally running backend; no local passwords, tokens or secrets are stored in this repository.
 
 ## Architecture
 
@@ -127,7 +144,7 @@ The following results were independently performed and supplied by the student. 
 - **Manual authentication/profile verification:** a new local test account registered successfully, authenticated automatically and redirected to Profile with the default Community Member role. Logout, subsequent login, profile retrieval/editing, full-name and backup-power-preference updates, refresh persistence, re-login persistence, browser-refresh session restoration, session-expiration handling, protected-profile enforcement, incorrect-password rejection with readable feedback, and authenticated/unauthenticated navigation all worked as expected.
 - **Manual rendering verification:** desktop registration, login and profile pages rendered correctly. Mobile registration, login and profile layouts were tested at **390 × 844** in Safari Responsive Design Mode, including authenticated mobile navigation.
 
-Comprehensive accessibility auditing remains outstanding. Live GitHub Pages deployment and deployed-origin asset, routing, API/CORS and browser verification also remain outstanding. No F3 or later phase is included, and no credentials or tokens are recorded.
+This historical F1 record predates the final deployment verification below. Comprehensive accessibility auditing remains outstanding; no credentials or tokens are recorded.
 
 ### Recorded Phase F2 verification — 2026-12-21
 
@@ -247,7 +264,66 @@ I completed the local F5 verification against the frontend and local backend. Th
 
 These results mark F5-01 through F5-04, F5-06, F5-07 and F5-08 as locally verified. F5-05 is verified for the observed basic keyboard/focus and responsive accessibility behaviors, but this does not establish comprehensive WCAG or screen-reader compliance.
 
-Known limitations remain: the confirmation action can reappear after refresh because the public feed does not expose user-scoped confirmation state; comprehensive WCAG and screen-reader testing, broader browser and zoom testing, live API edge cases, pagination testing and GitHub Pages deployment remain unverified. No production integration or comprehensive accessibility compliance is claimed.
+Known limitations in this local-only record remain: the confirmation action can reappear after refresh because the public feed does not expose user-scoped confirmation state; comprehensive WCAG and screen-reader testing, broader browser and zoom testing, live API edge cases and pagination testing remain unverified. The final production deployment and checks are recorded in the submission section above.
+
+## Final examination submission record — 21 December 2026
+
+GridWatch GH is my Level 300 CS3139 Web Technologies examination project at Academic City University. The final local and production evidence below supplements the dated implementation history that follows. Earlier phase entries retain their historical state at the time they were written; the final record is authoritative for the completed submission checks.
+
+### Question 1 feature checklist
+
+- [x] Public project landing page and About the Project information.
+- [x] Registration, login, profile editing, session persistence and protected routes.
+- [x] Community outage reporting with public feed, filtering and server timestamps.
+- [x] Community confirmation rules, duplicate prevention and 24-hour area summaries.
+- [x] Published safety-tip filtering/search and authenticated bookmarks with account isolation.
+- [x] Administrator authentication, dashboard metrics, report verification/removal/history and advisory management.
+- [x] Independent GridWatch branding, grouped navigation, responsive layouts and presentational category labels.
+- [x] GitHub Pages frontend deployment and Render backend integration verified in production.
+
+This checklist records implemented functionality, not a claim of comprehensive WCAG compliance, exhaustive browser compatibility or unrestricted production readiness.
+
+### Final production verification
+
+On 21 December 2026, I configured GitHub Pages to deploy from `main` and the repository root, with HTTPS enforced. The initial Pages build and deployment workflow succeeded. I verified the deployed site in desktop Safari and at a simulated **390 × 844** mobile viewport; navigation, refreshes, responsive layouts and relative assets worked as expected.
+
+The live About connection check succeeded. The Render health endpoint returned HTTP `200` with `status: ok` and `database: connected`. The permitted GitHub Pages origin returned HTTP `200` with the correct CORS header, while a disallowed origin returned HTTP `403`.
+
+I completed production checks for registration, login, profile persistence, protected routes, outage reporting, public feed filters, confirmations, area summaries, safety-tip filtering/search, bookmarks and account isolation. I also verified administrator authentication, dashboard metrics, report verification/removal/history, advisory creation/editing/publication/unpublication and final public/mobile browser behavior. The production demonstration report used a fictional area and was explicitly labelled as simulated academic testing.
+
+Final production dataset:
+
+- 3 registered users.
+- 0 public outage reports and 0 active outage areas.
+- 9 published safety tips and 10 total administrator tips/advisories.
+- 1 unpublished advisory.
+- 1 removed demonstration report retained in moderation history.
+- Resident One has 0 bookmarks; Resident Two has 1 bookmark.
+
+### Final testing results
+
+- Frontend main commit: `617fd13`.
+- Backend main commit: `3a20ad1`.
+- These are the verified application baseline commits; forthcoming documentation-branch commits are separate and contain documentation only.
+- Frontend automated tests: **54/54 passed**.
+- Backend automated tests: **92/92 passed**.
+- Backend `npm audit`: **0 reported vulnerabilities**.
+- Frontend static checker: passed across **19 JavaScript modules**.
+- Both repositories passed Git whitespace checks and were clean before the documentation branches were created.
+
+The frontend test history distinguishes the initial sandbox loopback restriction from the approved successful rerun: the first attempt blocked the preview test before assertions, while the rerun with loopback access passed all 54 tests. The backend final documentation changes were subsequently verified personally with 92/92 tests, zero reported audit vulnerabilities and passing `git diff --check`.
+
+### AI Accountability & Attribution
+
+I made the project, design and submission decisions and personally performed the local and production verification described above. ChatGPT/Codex assisted with implementation analysis, frontend code and test/documentation support. I reviewed the generated work against the examination requirements, backend contract and running application; AI assistance does not replace my responsibility for the submitted result. The detailed contribution record, evidence separation and limitations are in [AI_LOG.md](./AI_LOG.md).
+
+During development, I noticed that the four homepage feature cards would look more balanced in a two-column layout on desktop screens. I chose a 2×2 arrangement while keeping the cards stacked vertically on smaller screens to maintain readability and ease of navigation. This helped me understand how responsive design can improve both the visual appearance and usability of a website.
+
+This was my own design decision. Codex assisted with the CSS implementation, and I personally verified the resulting desktop and mobile layouts.
+
+### Final limitations
+
+The confirmation button can reappear after refresh because the public feed does not expose user-scoped confirmation state; duplicate prevention remains server-authoritative. Comprehensive WCAG and screen-reader testing, broader browser and zoom/reflow testing, unverified live API edge cases, pagination testing and remaining hosting/platform constraints are still limitations. The available production evidence does not establish full accessibility compliance, exhaustive browser compatibility or complete production readiness.
 
 ## Recorded Phase F5 implementation and verification — 2026-12-21
 
@@ -291,12 +367,12 @@ Known limitations remain: the confirmation action can reappear after refresh bec
 6. Use keyboard only: Tab should reveal the skip link; Enter should focus main content without changing the route. Check all links and the connection button for visible focus. Test 200% zoom and 400% reflow, increased text size and browser reduced-motion emulation. At reduced motion the spinner should stop rotating while loading text remains visible. With a screen reader, check landmarks, headings, active navigation, menu expanded/collapsed state and live connection announcements. Turn JavaScript off and confirm the explanatory fallback is visible.
 7. With your local backend already running, open About and click **Check connection**. Confirm exactly a GET to `http://localhost:3000/api/health`, no Authorization header or request body, a disabled button while pending, and a success announcement only for the expected health fields. The response must not be described as local power availability.
 8. Stop the local backend or block the health request in DevTools, then check again: confirm a readable network error and an enabled retry button. Restore it and retry. Navigate Home while a request is pending and confirm cancellation/no stale update. For a reproducible timeout, delay the health response by more than 20 seconds using a browser request-interception tool against the local environment. Confirm the timeout message and recovery. Use the mocked automated suite for non-JSON/204/error-envelope cases; do not create or delete production data to trigger them.
-9. When ready to deploy, publish the repository root through the approved GitHub Pages branch/folder settings (no build command or generated distribution directory). Then open `https://mr-addo.github.io/gridwatchgh-frontend/` and its `#/about` URL directly. Confirm relative assets, refresh, navigation and mobile behavior again. This implementation has not published anything or selected a deployment branch.
-10. On that deployed origin, use **Check connection** and inspect that the request targets `https://gridwatchgh-backend.onrender.com/api/health`. Confirm the response is readable by the browser under the existing exact-origin CORS policy and that no credentials are sent. The frontend origin is `https://mr-addo.github.io` (the repository path is not part of an origin). If the check fails, record Network/Console evidence; do not loosen backend CORS. Allow for a cold start and retry manually. Complete the separate F1 manual verification below with a dedicated test account; do not use production data.
+9. **Completed on 21 December 2026:** I configured GitHub Pages to deploy the repository root from `main`, then opened the live Home/About routes and confirmed relative assets, refresh, navigation and mobile behavior.
+10. **Completed on 21 December 2026:** I used **Check connection** on the deployed origin and verified the Render health response, exact-origin CORS behavior and absence of credentials. The frontend origin is `https://mr-addo.github.io` (the repository path is not part of an origin). The separate production checks are summarized in the final examination submission record above.
 
 ## F1 manual verification
 
-The student-performed F1 verification recorded above covers local registration, authentication, profile retrieval/editing and persistence, logout/re-login, refresh restoration, expiration handling, protected navigation, readable incorrect-password feedback, desktop rendering, and mobile rendering/navigation at 390 × 844. Comprehensive accessibility auditing remains outstanding, including screen-reader, keyboard/focus, zoom/reflow, reduced-motion and broader viewport coverage. Live GitHub Pages verification also remains outstanding.
+The student-performed F1 verification recorded above covers local registration, authentication, profile retrieval/editing and persistence, logout/re-login, refresh restoration, expiration handling, protected navigation, readable incorrect-password feedback, desktop rendering, and mobile rendering/navigation at 390 × 844. Comprehensive accessibility auditing remains outstanding, including screen-reader, keyboard/focus, zoom/reflow, reduced-motion and broader viewport coverage. The final GitHub Pages verification is recorded in the submission section above.
 
 F1 uses `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/profiles/me` and `PATCH /api/profiles/me`. The remaining outage, community, advisory and administrative features are later phases. No examination marks are claimed.
 
