@@ -2,12 +2,12 @@
 
 Community electricity outage reporting, monitoring and safety advisory application for Ghana. A Level 300 Computer Science Web Technologies examination project.
 
-**Current phase: F2 — Power Reporting, Community Confirmations and Area Summaries.** F0's landing page and F1 account/profile functionality remain available. The public power-updates feed, server-driven filters/pagination, protected report submission, eligible community confirmations and protected 24-hour area summary are implemented. Safety-tip feeds, bookmarks and administrative dashboards remain future phases.
+**Current phase: F3 — Safety Tips and Bookmarks.** F0's landing page, F1 account/profile functionality and F2 power-reporting functionality remain available. Public safety tips, server-driven category/search filters and pagination, authenticated bookmark actions and a protected Saved tips page are implemented. Administrative dashboards remain a future phase.
 
 - Frontend repository: <https://github.com/Mr-Addo/gridwatchgh-frontend>
 - Backend repository: <https://github.com/Mr-Addo/gridwatchgh-backend>
 - Planned frontend deployment: <https://mr-addo.github.io/gridwatchgh-frontend/>
-- Working branch supplied by the student: `feature/f2-gridwatch-reports`.
+- Working branch supplied by the student: `feature/f3-gridwatch-tips`.
 
 ## Run locally
 
@@ -23,7 +23,7 @@ Open <http://127.0.0.1:5500/>. Stop the preview with Ctrl+C. `npm start` is an e
 
 To exercise the GitHub Pages directory structure locally, open <http://127.0.0.1:5500/gridwatchgh-frontend/>. This still selects the local API because environment selection uses the hostname.
 
-The landing and About views work with the backend offline. To test a successful local connection, F1 account flow or F2 outage flow, the student must independently have the existing backend running at `http://localhost:3000`; follow its own README and private configuration. F2 does not run migrations, seeds or backend commands. Use port **5500** for the frontend, which matches the backend's documented development CORS origins. Do not open the HTML using `file://`; browsers restrict ES modules and requests on that scheme.
+The landing and About views work with the backend offline. To test a successful local connection, F1 account flow, F2 outage flow or F3 tips/bookmark flow, the student must independently have the existing backend running at `http://localhost:3000`; follow its own README and private configuration. F3 does not run migrations, seeds or backend commands. Use port **5500** for the frontend, which matches the backend's documented development CORS origins. Do not open the HTML using `file://`; browsers restrict ES modules and requests on that scheme.
 
 ## Architecture
 
@@ -38,15 +38,16 @@ The landing and About views work with the backend offline. To test a successful 
 | [gridwatch-api.js](./assets/js/gridwatch-api.js) | JSON transport, bearer header support, response envelopes and typed errors |
 | [gridwatch-auth.js](./assets/js/gridwatch-auth.js) | Registration/login validation, authenticated state, sessionStorage token lifecycle and protected requests |
 | [gridwatch-outages.js](./assets/js/gridwatch-outages.js) | Canonical outage statuses, report validation, recency and confirmation eligibility helpers |
+| [gridwatch-tips.js](./assets/js/gridwatch-tips.js) | Tip query construction, pagination/response validation, bookmark identifiers and official-status labels |
 | [gridwatch-router.js](./assets/js/gridwatch-router.js) | Hash resolution and hashchange lifecycle |
 | [gridwatch-ui.js](./assets/js/gridwatch-ui.js) | Text-only DOM helpers, status labels, messages and reusable states |
-| [gridwatch-views.js](./assets/js/gridwatch-views.js) | Trusted template rendering, authentication/profile views, public outage feed, protected reports and area summary requests |
+| [gridwatch-views.js](./assets/js/gridwatch-views.js) | Trusted template rendering, authentication/profile views, public outage/tip feeds, protected reports, summaries and saved tips |
 | [gridwatch-app.js](./assets/js/gridwatch-app.js) | Initialization, session restoration, authenticated navigation, logout, mobile menu, page title and focus management |
 | [gridwatch-serve.mjs](./scripts/gridwatch-serve.mjs) | Dependency-free local static preview |
 | [gridwatch-check.mjs](./scripts/gridwatch-check.mjs) | Lightweight source consistency checks |
 | [tests/](./tests/) | Node built-in isolated tests |
 
-The supported routes are `#/` (home), `#/about`, `#/register`, `#/login`, `#/profile`, public `#/updates`, protected `#/report` and protected `#/my-area`. `#/outages` and `#/summary` are compatibility aliases for the updates and area-summary views. Unknown hashes show a recovery view with a working home link. All assets and module imports are relative, so refresh and browser back/forward do not require server-side route rewriting. A `.nojekyll` marker keeps this a plain static deployment. No service worker or external CDN/font dependency is introduced.
+The supported routes are `#/` (home), `#/about`, `#/register`, `#/login`, `#/profile`, public `#/updates` and `#/tips`, protected `#/report`, `#/my-area` and `#/saved`. `#/outages` and `#/summary` are compatibility aliases for the updates and area-summary views. Unknown hashes show a recovery view with a working home link. All assets and module imports are relative, so refresh and browser back/forward do not require server-side route rewriting. A `.nojekyll` marker keeps this a plain static deployment. No service worker or external CDN/font dependency is introduced.
 
 ### Design system and accessibility
 
@@ -56,6 +57,7 @@ The supported routes are `#/` (home), `#/about`, `#/register`, `#/login`, `#/pro
 - Future tables must use a caption, column/row header `scope`, and a labelled `.table-scroll` wrapper with `tabindex="0"` when horizontal scrolling is needed. These patterns still need browser verification when actual forms/tables are introduced.
 - Skip link, landmarks, logical headings, 44px-or-larger main controls, visible focus, active-page indication, mobile menu state and Escape handling, route-change heading focus, and reduced-motion rules are implemented.
 - Connection results update an existing polite live region. Pending checks disable duplicate activation and show loading text. Leaving About aborts a pending request and prevents stale UI updates.
+- Tip cards render published server content as text nodes, show the server-owned `isOfficial` value without inference, expose labelled bookmark controls, and use explicit loading, success, error and empty states.
 
 ### API dependency and client behavior
 
@@ -76,10 +78,13 @@ F1 integrates **POST `/api/auth/register`**, **POST `/api/auth/login`**, **GET `
 
 F2 integrates public **GET `/api/outages`** with city, neighbourhood, canonical status, `since`, page and limit query parameters; protected **POST `/api/outages`**, **POST `/api/outages/:id/confirm`** and **GET `/api/outages/summary`**. Report writes send only city, neighbourhood, status, optional non-negative duration and optional non-empty notes. The server supplies timestamps, confirmation totals, verification status, profile-scoped area rules and the fixed 24-hour summary window.
 
+F3 integrates public **GET `/api/tips`** with category, search, page and limit query parameters; protected **GET `/api/tips/bookmarks`**, **POST `/api/tips/:id/bookmark`** and **DELETE `/api/tips/:id/bookmark`**. Bookmark state is refreshed from the server, not inferred from local content. The UI handles duplicate `409`, missing `404`, expired `401`, successful `201` bookmark responses and successful `204` removal responses. The server remains authoritative for published visibility, timestamps and `isOfficial`.
+
 ### Session and security decisions
 
 - A successful register/login response establishes the in-memory authenticated user and stores only the JWT in `sessionStorage` under the module-owned key `gridwatchgh.auth.token`. `sessionStorage` keeps the session scoped to a browser tab and is cleared when that tab's storage context ends; it does not provide XSS protection because JavaScript can read it. Strong output encoding, no HTML injection sinks, no credential logging and backend authorization remain required safeguards.
 - On refresh, a stored token is validated with **GET `/api/profiles/me`**. A `401` from a protected request clears the token and user state; network failures, timeouts and `5xx` responses do not clear a potentially valid token.
+- Authenticated tip actions reuse the same bearer-aware store. A public tips view refreshes its bookmark IDs from `GET /api/tips/bookmarks`; the Saved tips view uses the paginated server response directly. Bookmark conflicts, missing resources and expiry are rendered as readable text, and a `401` clears the session through the existing auth lifecycle.
 - The frontend uses the server-returned profile role only for presentation. It never decodes or trusts a JWT role claim for authorization. The backend must enforce all permissions.
 - Login uses the same form for regular and administrator accounts and gives the same invalid-credentials message for unknown emails and wrong passwords. Rate limits, duplicate email conflicts, validation errors, server failures and offline/timeout states are rendered as readable text.
 
@@ -129,6 +134,39 @@ Comprehensive accessibility auditing remains outstanding. Live GitHub Pages depl
 - **Outstanding:** comprehensive accessibility auditing, untested edge cases, live GitHub Pages verification, deployed-origin API/CORS checks and any browser checks not listed above remain outstanding. The student evidence does not claim F3/F4 functionality or examination marks.
 - **Safety and scope:** no backend files, database records, credentials, production configuration, commits, pushes, merges or deployments were changed or created. F3/F4 features remain out of scope.
 
+### Recorded Phase F3 verification — 2026-12-21
+
+- **Agent-executed focused tests:** `OPENSSL_CONF=/dev/null node --test tests/gridwatch-api.test.js tests/gridwatch-auth.test.js tests/gridwatch-foundation.test.js tests/gridwatch-outages.test.js tests/gridwatch-tips.test.js` passed **47 tests** with zero failures, skips or cancellations. This includes tip filter query construction, response validation, server-owned official labels, safe bookmark identifiers, protected endpoint methods/bearer propagation, `201` bookmark response validation, `204` deletion handling through the API client, duplicate `409` preservation, expired `401` session clearing and safe rendering-source checks.
+- **Agent-executed static checks:** `OPENSSL_CONF=/dev/null node scripts/gridwatch-check.mjs` passed across **17 JavaScript modules**, including relative assets/imports, navigation, unique IDs, ARIA references, CSS tokens/braces, safe-rendering sinks, whitespace and focus/reduced-motion rules.
+- **Full-suite result:** `OPENSSL_CONF=/dev/null node --test` was attempted. The unit/API/foundation/outage/tip tests passed, but the existing preview test was blocked before application assertions because the managed sandbox denied binding its temporary loopback server (`listen EPERM: operation not permitted 127.0.0.1`). The full suite is not claimed as passing.
+- **Scope checks:** frontend guidance, documentation and the sibling backend contract were read before API work. No backend files, schema, credentials, deployments, commits, pushes, merges or later-phase files were changed.
+- **Agent limitations:** no browser, live backend account, production API/CORS, GitHub Pages, screen-reader, visual regression or manual responsive check was performed. `git diff --check` remains unavailable because macOS Git developer tooling is missing. These checks remain student verification items.
+
+### Student-supplied Phase F3 verification — 2026-12-21
+
+The following local verification was performed by the student. It is separate from the agent-executed results above and was not independently re-run by Codex.
+
+#### Automated and repository checks
+
+- Full `node --test`: **48 passed**, with **0 failed, skipped or cancelled**.
+- Static consistency checks passed across **17 JavaScript modules**.
+- `git diff --check` passed for tracked changes.
+
+#### Manual F3 verification
+
+- The public feed displayed **10 published tips** with publication timestamps and official/general indicators.
+- The Safety category returned **2 tips**; generator search returned **2**; a nonmatching search returned **0**; reset restored the feed.
+- Ama saved one official tip and one general tip. Both appeared in Saved Tips with saved timestamps. Removing the general tip updated both views.
+- Kwame had no saved tips. Signing back in as Ama restored her remaining bookmark with its original timestamp.
+- Desktop and Safari **390 × 844** mobile layouts rendered correctly.
+- Logged-out direct access to `#/saved` redirected to Login with the required message, hid protected navigation and exposed no bookmarks. Public tips remained accessible with **Sign in to save** controls.
+
+#### F5 polish items and remaining limitations
+
+- Minor F5 polish items: raw category enum labels remain visible, and the mobile title/badge arrangement is cramped.
+- Comprehensive accessibility and standards audits remain outstanding.
+- Multi-page pagination, other unverified browser/API edge cases, and deployed GitHub Pages verification remain outstanding. No F4 work or deployed success is claimed.
+
 ## Exact student manual verification
 
 1. In the frontend directory, run the two verification commands above. Record their real totals/output in [AI_LOG.md](./AI_LOG.md); investigate any failure before declaring F0 verified. Run `git diff --check` once your local Git/developer tools are available, and review the changed/untracked file list. Do not commit until you have reviewed it.
@@ -149,6 +187,12 @@ The student-performed F1 verification recorded above covers local registration, 
 F1 uses `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/profiles/me` and `PATCH /api/profiles/me`. The remaining outage, community, advisory and administrative features are later phases. No examination marks are claimed.
 
 See [REQUIREMENTS.md](./REQUIREMENTS.md), [AI_LOG.md](./AI_LOG.md) and [AGENTS.md](./AGENTS.md) for scope, accountability and contributor constraints.
+
+## F3 implementation inventory
+
+Modified: [README.md](./README.md), [REQUIREMENTS.md](./REQUIREMENTS.md), [AI_LOG.md](./AI_LOG.md), [index.html](./index.html), [gridwatch-auth.js](./assets/js/gridwatch-auth.js), [gridwatch-router.js](./assets/js/gridwatch-router.js), [gridwatch-views.js](./assets/js/gridwatch-views.js), [gridwatch-app.js](./assets/js/gridwatch-app.js), [gridwatch-components.css](./assets/css/gridwatch-components.css), [gridwatch-layout.css](./assets/css/gridwatch-layout.css), [gridwatch-check.mjs](./scripts/gridwatch-check.mjs), [gridwatch-foundation.test.js](./tests/gridwatch-foundation.test.js).
+
+Created: [gridwatch-tips.js](./assets/js/gridwatch-tips.js) and [gridwatch-tips.test.js](./tests/gridwatch-tips.test.js).
 
 ## F2 implementation inventory
 

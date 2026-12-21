@@ -28,6 +28,8 @@ test('router resolves default, known and unknown hashes without interpreting inp
   assert.equal(resolveRoute('#/profile').name, 'profile');
   assert.equal(resolveRoute('#/updates').name, 'updates');
   assert.equal(resolveRoute('#/outages').name, 'updates');
+  assert.equal(resolveRoute('#/tips').name, 'tips');
+  assert.equal(resolveRoute('#/saved').name, 'saved');
   assert.equal(resolveRoute('#/report').name, 'report');
   assert.equal(resolveRoute('#/my-area').name, 'summary');
 });

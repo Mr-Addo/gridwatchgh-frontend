@@ -26,12 +26,14 @@
         <ul class="nav-list">
           <li><a href="#/">Home</a></li>
           <li><a href="#/updates">Power updates</a></li>
+          <li><a href="#/tips">Safety tips</a></li>
           <li><a href="#/about">About the project <span aria-hidden="true">↗</span></a></li>
           <li data-guest-nav><a href="#/register">Register</a></li>
           <li data-guest-nav><a href="#/login">Login</a></li>
           <li data-auth-nav hidden><a href="#/profile">Profile</a></li>
           <li data-auth-nav hidden><a href="#/report">Report update</a></li>
           <li data-auth-nav hidden><a href="#/my-area">My area</a></li>
+          <li data-auth-nav hidden><a href="#/saved">Saved tips</a></li>
           <li data-auth-nav hidden><button class="nav-button" type="button" data-logout>Logout</button></li>
         </ul>
       </nav>
@@ -43,7 +45,7 @@
     <noscript>
       <div class="container alert alert--warning">
         <h1>Community power awareness for Ghana</h1>
-        <p>GridWatch GH is a student project for community electricity reporting and safety information. Enable JavaScript to explore this foundation preview. Reporting and account features are not available yet.</p>
+        <p>GridWatch GH is a student project for community electricity reporting and safety information. Enable JavaScript to explore the project. Interactive reports, safety tips, accounts and saved tips require JavaScript.</p>
       </div>
     </noscript>
   </main>
@@ -105,6 +107,12 @@
           <span class="feature-number" aria-hidden="true">03 /</span>
           <h3>Prepare with confidence</h3>
           <p>Explore safety guidance, energy-saving ideas and advice on using backup power responsibly.</p>
+          <a class="feature-label feature-link" href="#/tips">Explore safety tips <span aria-hidden="true">↗</span></a>
+        </article>
+        <article class="card feature-card">
+          <span class="feature-number" aria-hidden="true">04 /</span>
+          <h3>See your area clearly</h3>
+          <p>Review a server-derived summary of recent reports in your saved profile area.</p>
           <a class="feature-label feature-link" href="#/my-area">View your area summary <span aria-hidden="true">↗</span></a>
         </article>
       </div>
@@ -145,8 +153,8 @@
       <div class="stack">
         <section class="card phase-card" aria-labelledby="phase-title">
           <p class="eyebrow">Current release</p><h2 id="phase-title">The foundation is here.</h2>
-          <p>This preview introduces the project, its visual language, navigation and account profiles. Reports, safety tips, bookmarks and administration are planned for later phases.</p>
-          <p class="phase-caption">F1 · Accounts and profiles</p>
+          <p>This release brings together public power updates, safety guidance and server-backed bookmarks alongside account profiles and area summaries.</p>
+          <p class="phase-caption">F3 · Safety tips and bookmarks</p>
         </section>
         <section class="card connection-card" aria-labelledby="connection-title">
           <p class="eyebrow">Service connection</p><h2 id="connection-title">Check the connection.</h2>
@@ -405,6 +413,76 @@
       </div>
       <div class="alert alert--info form-message" data-summary-message role="status" aria-live="polite" aria-atomic="true"></div>
       <div class="summary-content" data-summary-content></div>
+    </section>
+  </template>
+
+  <template id="tips-template">
+    <section class="container section tips-page" aria-labelledby="tips-title">
+      <div class="page-intro">
+        <p class="eyebrow">Public safety guidance</p>
+        <h1 id="tips-title" tabindex="-1">Safety tips for everyday preparedness.</h1>
+        <p class="lead">Read published guidance supplied by the service. Official advisory status and publication times come from the server.</p>
+      </div>
+      <div class="tips-layout">
+        <form class="card filter-card" data-tip-filters novalidate aria-labelledby="tip-filter-title">
+          <p class="eyebrow">Find guidance</p>
+          <h2 id="tip-filter-title">Filter the tips.</h2>
+          <div class="form-field">
+            <label for="tip-filter-category">Category</label>
+            <select class="form-control" id="tip-filter-category" name="category">
+              <option value="">All categories</option>
+              <option value="SAFETY">Safety</option>
+              <option value="ENERGY_SAVING">Energy saving</option>
+              <option value="BACKUP_POWER">Backup power</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="tip-filter-search">Search</label>
+            <input class="form-control" id="tip-filter-search" name="search" type="search" maxlength="160" autocomplete="off" aria-describedby="tip-filter-search-help">
+            <span class="form-help" id="tip-filter-search-help">Searches published titles and content.</span>
+          </div>
+          <div class="form-actions">
+            <button class="button button--primary" type="submit">Apply filters</button>
+            <button class="button button--secondary" type="reset">Reset</button>
+          </div>
+        </form>
+        <section class="feed-panel" aria-labelledby="tip-feed-title">
+          <div class="feed-heading">
+            <div><p class="eyebrow">Published guidance</p><h2 id="tip-feed-title">Safety tips</h2></div>
+            <span class="feed-count" data-tip-count></span>
+          </div>
+          <div class="alert alert--info form-message" data-tip-message role="status" aria-live="polite" aria-atomic="true"></div>
+          <div class="tip-list" data-tip-feed></div>
+          <nav class="pagination" data-tip-pagination aria-label="Safety tip pages" hidden>
+            <button class="button button--secondary" type="button" data-tip-previous>Previous</button>
+            <span data-tip-page aria-live="polite"></span>
+            <button class="button button--secondary" type="button" data-tip-next>Next</button>
+          </nav>
+        </section>
+      </div>
+    </section>
+  </template>
+
+  <template id="saved-template">
+    <section class="container section tips-page saved-tips-page" aria-labelledby="saved-title">
+      <div class="page-intro">
+        <p class="eyebrow">Protected reading list</p>
+        <h1 id="saved-title" tabindex="-1">Your saved tips.</h1>
+        <p class="lead">Keep published guidance close. Your saved list is tied to your signed-in account.</p>
+      </div>
+      <section aria-labelledby="saved-feed-title">
+        <div class="feed-heading">
+          <div><p class="eyebrow">Your bookmarks</p><h2 id="saved-feed-title">Saved safety tips</h2></div>
+          <span class="feed-count" data-saved-count></span>
+        </div>
+        <div class="alert alert--info form-message" data-saved-message role="status" aria-live="polite" aria-atomic="true"></div>
+        <div class="tip-list" data-saved-feed></div>
+        <nav class="pagination" data-saved-pagination aria-label="Saved tip pages" hidden>
+          <button class="button button--secondary" type="button" data-saved-previous>Previous</button>
+          <span data-saved-page aria-live="polite"></span>
+          <button class="button button--secondary" type="button" data-saved-next>Next</button>
+        </nav>
+      </section>
     </section>
   </template>
 

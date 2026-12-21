@@ -50,6 +50,21 @@ No credentials, hardcoded JWTs, administrator passwords, databases, backend file
 | F2-07 | Loading, errors, stale requests and safe rendering | Uses abortable requests, request sequencing, duplicate-submit guards, expired-session redirects, text-only untrusted rendering and explicit empty/error states | Implemented; automated/static checks passed; comprehensive accessibility and untested edge cases remain outstanding |
 | F2-08 | F2 tests and documentation | Added focused outage tests and updated README, requirements and AI accountability records | Implemented; student reports full Node suite **42 passed, 0 failed/skipped/cancelled**, static checks passed across **15 JavaScript modules**, and unstaged `git diff --check` passed |
 
+## F3 safety tips and bookmarks
+
+| ID | Requirement | Implementation | Verification status |
+| --- | --- | --- | --- |
+| F3-01 | Public safety tips page | Public `#/tips` view calls `GET /api/tips` and renders server-returned title, content, category, publication timestamp and `isOfficial` indicator with text-only DOM helpers | Implemented; student locally verified 10 published tips, timestamps and official/general indicators; comprehensive standards and deployed checks remain pending |
+| F3-02 | Tip filters and pagination | Category and search controls map to contracted query parameters; server page/limit metadata drives pagination; reset returns to page 1 | Implemented; student locally verified Safety = 2, generator search = 2, nonmatching = 0 and reset; multi-page pagination remains unverified |
+| F3-03 | Authenticated bookmark methods | Auth store integrates `GET /api/tips/bookmarks`, `POST /api/tips/:id/bookmark` and `DELETE /api/tips/:id/bookmark` with bearer propagation and positive-ID validation | Implemented; automated endpoint/error coverage and student local save/remove flows passed; other browser/API edge responses remain unverified |
+| F3-04 | Persistent bookmark state | Public tip cards refresh bookmark IDs from the server; signed-in controls save/remove tips; Saved tips uses the paginated server response | Implemented; student verified Ama’s saved timestamps, removal in both views and restoration after re-login; broader persistence/API edge cases remain unverified |
+| F3-05 | Protected Saved tips page | Protected `#/saved` route redirects guests to Login and renders paginated saved published tips with remove controls | Implemented; student verified logged-out redirect, required message, hidden protected navigation and no bookmark exposure; multi-page and deployed checks remain pending |
+| F3-06 | Bookmark outcomes and feedback | Duplicate `409`, missing `404`, expired `401`, success `201` and deletion `204` receive appropriate feedback; network/invalid/empty states remain explicit | Implemented; focused automated coverage passed and local guest/protected flows were verified; unverified browser/API edge responses remain pending |
+| F3-07 | Routing, navigation, content and accessibility | Extended hash routes, navigation, Home/About copy, responsive card layout, keyboard/focus labels and safe text rendering without changing F0–F2 route behavior | Implemented; student verified desktop and Safari 390 × 844 layouts and public guest access; comprehensive accessibility and standards audits remain outstanding |
+| F3-08 | F3 tests and documentation | Added `gridwatch-tips.js` and `gridwatch-tips.test.js`; updated README, requirements and AI log with separate agent/student evidence | Implemented; student reports **48 tests passed**, static checks passed across **17 JavaScript modules**, and tracked `git diff --check` passed |
+
+F3 student-noted F5 polish items: raw category enum labels remain visible, and the mobile title/badge arrangement is cramped.
+
 ## Conflicts and open questions found before implementation
 
 - Backend guidance requires CommonJS; this frontend explicitly requires ES modules. Apply each rule in its own repository.
@@ -63,9 +78,9 @@ No credentials, hardcoded JWTs, administrator passwords, databases, backend file
 - [x] ACC-01–ACC-05: registration, login and location/backup/profile editing implemented in F1; live integration and student acceptance remain pending.
 - [x] OUT-01–OUT-06: report submission, canonical status/duration/notes/timestamps, public feed filters and pagination integrated on the frontend; student verification recorded for the listed F2 flows.
 - [x] COM-01 and COM-05: same-area confirmations and profile-scoped 24-hour area summary integrated on the frontend; student verification recorded for the listed F2 flows.
-- [ ] COM-02–COM-04: safety guides, filtering and bookmarks remain future frontend phases.
+- [x] COM-02–COM-04: published safety guides, category/search filtering and authenticated bookmarks integrated in F3; targeted local student verification is recorded, while broader browser/API acceptance remains pending.
 - [ ] ADM-01–ADM-08: authorized moderation, official advisories and real metrics.
-- [ ] TECH-05: full HTML/CSS/vanilla JS frontend integration across all examination phases; F0 and F1 slices implemented.
+- [ ] TECH-05: full HTML/CSS/vanilla JS frontend integration across all examination phases; F0–F3 slices implemented, with later administration still pending.
 - [ ] TECH-08: GitHub Pages deployment and browser evidence.
 - [ ] End-to-end accessibility, integration and examination acceptance.
 
@@ -77,6 +92,8 @@ The student supplied evidence for the deployed backend (92 tests, zero audit vul
 - [x] Student completes the recorded F1 registration, authentication, profile, session, navigation and desktop/mobile rendering checks; the completed subset and limitations are recorded below.
 - [ ] Student completes comprehensive viewport, screen-reader, zoom and reduced-motion auditing.
 - [x] Student records targeted F2 verification for submission, feed/filter behavior, confirmations, My Area, guest/protected routing and Safari mobile rendering at 390 × 844.
+- [x] Student records targeted F3 verification for public tips, filters, timestamps/official indicators, guest sign-in prompts, bookmark persistence, Saved tips protection and desktop/mobile rendering.
+- [ ] Student verifies F3 multi-page pagination, duplicate/missing/expired and other browser/API edge outcomes, comprehensive accessibility/standards behavior and deployed GitHub Pages integration.
 - [ ] Student verifies remaining edge cases, including the known confirmation-button reappearance after refresh, beyond the documented duplicate-response behavior.
 - [ ] Student verifies safe request cancellation.
 - [ ] Student deploys and verifies GitHub Pages assets, hash refresh and Render CORS.
