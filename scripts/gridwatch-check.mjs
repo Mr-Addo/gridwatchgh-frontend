@@ -39,7 +39,7 @@ assert.match(html, /<script type="module"/);
 for (const match of html.matchAll(/(?:src|href)="([^"]+)"/g)) {
   const reference = match[1];
   if (reference.startsWith('#')) {
-    assert(['#/', '#/about', '#/register', '#/login', '#/profile', '#main-content'].includes(reference), `Unimplemented navigation: ${reference}`);
+    assert(['#/', '#/about', '#/register', '#/login', '#/profile', '#/updates', '#/report', '#/my-area', '#main-content'].includes(reference), `Unimplemented navigation: ${reference}`);
   } else {
     assert(reference.startsWith('./'), `Asset must be relative: ${reference}`);
     await access(resolve(root, reference));

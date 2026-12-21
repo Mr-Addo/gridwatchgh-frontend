@@ -123,4 +123,70 @@ The student independently supplied the following results. They are recorded as s
 
 - Comprehensive accessibility auditing remains outstanding, including screen-reader, zoom/reflow, reduced-motion and broader viewport coverage.
 - Live GitHub Pages deployment and deployed-origin asset, routing, API/CORS and browser verification remain outstanding.
-- No credentials or tokens are recorded here. No F2 or later phase was implemented.
+- No credentials or tokens are recorded here. This earlier F1 verification did not include F2 or later phases.
+
+## 2026-12-21 — Phase F2 power reporting, confirmations and area summaries
+
+### Request and role
+
+The student requested F2 implementation on the frontend branch `feature/f2-gridwatch-reports`. Codex acted as an implementation assistant. The student remains responsible for reviewing the generated code, running the live frontend/backend flow with a dedicated account, checking responsive/accessibility behavior and writing their own academic reflection.
+
+### Evidence consulted before changes
+
+- Frontend [AGENTS.md](./AGENTS.md), [REQUIREMENTS.md](./REQUIREMENTS.md), [README.md](./README.md), [AI_LOG.md](./AI_LOG.md), existing F0/F1 modules, styles, templates and tests.
+- Sibling backend [AGENTS.md](../gridwatchgh-backend/AGENTS.md), [API_CONTRACT.md](../gridwatchgh-backend/API_CONTRACT.md), outage routes, controller, service, repository, validator and outage tests, all read-only.
+- The backend contract was treated as authoritative for field names, status values, envelopes, authentication, duplicate conflicts, confirmation eligibility, timestamps and the fixed 24-hour summary. No backend source, database, deployment setting or CORS policy was modified.
+
+### AI contributions and decisions
+
+- Added [gridwatch-outages.js](./assets/js/gridwatch-outages.js) for canonical statuses, report-form validation, duration-zero handling, recency timestamps, normalized area comparison and recent-report eligibility hints.
+- Extended [gridwatch-auth.js](./assets/js/gridwatch-auth.js) with protected report creation, confirmation and area-summary methods that reuse the existing bearer-aware API client and accept abort signals.
+- Added public Updates, protected Report and protected My Area routes, compatibility aliases, responsive navigation and Home actions while preserving the F0/F1 routes and mobile-menu behavior.
+- Added the public feed with city/neighbourhood/status/recency filters, `since` query generation, server pagination, reset controls, confirmation totals, verification labels, readable timestamps and safe text-only rendering.
+- Added protected report submission with profile-location prefill, canonical status selection, optional duration/notes rules, zero-duration acceptance and omission of server-managed fields.
+- Added community confirmation actions that only appear when the locally known profile area, reporter identity and 24-hour window are eligible. The backend remains authoritative; the UI handles `409` duplicates and replaces counts with the server response.
+- Added the protected server-derived summary with actual area statistics, latest status/timestamp, status counts, recent reports, incomplete-profile guidance and empty-result handling. No report or statistic is fabricated client-side.
+- Added abortable and request-sequenced feed loads, duplicate-submit guards, expired-session redirection, invalid-response handling and reusable loading/error/empty states. Untrusted values continue to use `textContent`/text nodes; no HTML parsing sink was introduced.
+- Added focused F2 tests and updated [README.md](./README.md), [REQUIREMENTS.md](./REQUIREMENTS.md) and this log. F3/F4 features were not implemented.
+
+### Agent-executed checks and limitations
+
+- Focused command: `OPENSSL_CONF=/dev/null node --test tests/gridwatch-api.test.js tests/gridwatch-auth.test.js tests/gridwatch-foundation.test.js tests/gridwatch-outages.test.js` passed **41 tests**, with zero failures, skips or cancellations.
+- Static command: `OPENSSL_CONF=/dev/null node scripts/gridwatch-check.mjs` passed across **15 JavaScript modules**.
+- Full command: `OPENSSL_CONF=/dev/null node --test` executed 42 tests; 41 passed. The existing preview test failed before application assertions because the managed sandbox denied binding its temporary loopback server (`listen EPERM: operation not permitted 127.0.0.1`). The full suite is therefore not claimed as passing.
+- No browser, live backend account, production API, CORS, GitHub Pages, screen-reader, visual regression or responsive manual check was performed by Codex. `git diff --check` was not run because Git developer tools are unavailable in this environment. No commit, push, merge, deployment, backend test, migration or production write was performed.
+
+### Student verification required
+
+- Verify the exact browser requests and payloads for feed filters, page changes, report submission and confirmations against a running local backend.
+- Verify backend-authoritative rejection for incomplete profiles, mismatched areas, self-confirmation, stale reports and duplicate confirmation; confirm the displayed total comes from the confirmation response.
+- Verify empty feed/summary responses, expired sessions, network failures, timeout/cancellation during route changes, mobile navigation and responsive cards at the project’s required viewports.
+- Complete keyboard, screen-reader, zoom/reflow, reduced-motion, GitHub Pages and deployed Render CORS checks. No examination marks or end-to-end completion are claimed by this log.
+
+### Student-supplied Phase F2 verification — 2026-12-21
+
+The following evidence was performed and supplied by the student. It is separate from the agent-executed checks above and was not independently re-run by Codex.
+
+#### Automated and repository checks
+
+- Full Node test suite: **42 passed**, with zero failures, skips or cancellations.
+- Static checks: **15 JavaScript modules passed**.
+- Unstaged `git diff --check`: passed.
+
+#### Manual F2 verification
+
+- Profile location prefilling worked and an outage was submitted successfully.
+- The public feed displayed the correct location, status, notes, estimated duration, server timestamp, confirmation count and pending verification state.
+- Matching and non-matching city, neighbourhood, status and recency filters worked, including empty results.
+- Self-confirmation was unavailable.
+- An eligible community member confirmation increased the count from 0 to 1.
+- The confirmation persisted after refresh; a duplicate confirmation was rejected and the count remained 1.
+- Administrator verification remained pending.
+- My Area displayed the correct server-derived 24-hour counts and latest reported status.
+- Safari mobile visual checks were completed for all three F2 pages at **390 × 844**.
+- Guest feed access worked; confirmation required sign-in; protected-route redirects worked.
+
+#### Known limitation and remaining work
+
+- The confirmation button reappears after refresh because the public feed does not expose the current user’s prior-confirmation state. This is a known UX limitation; the backend correctly rejects the duplicate and the count remains 1.
+- Comprehensive accessibility auditing, untested edge cases and live GitHub Pages/deployed-origin verification remain outstanding. No F3 work, credentials, backend changes, commits, pushes, merges or deployments are included in this record.
