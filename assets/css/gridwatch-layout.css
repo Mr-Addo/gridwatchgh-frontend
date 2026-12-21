@@ -75,6 +75,10 @@
 .feed-panel { min-width: 0; }
 .summary-page .page-intro { margin-bottom: var(--space-6); }
 .summary-page .form-message { margin-bottom: var(--space-5); }
+.admin-page .page-intro { margin-bottom: var(--space-6); }
+.admin-metrics { margin-bottom: var(--space-5); }
+.admin-tip-layout { display: grid; grid-template-columns: minmax(15rem, .42fr) minmax(0, 1fr); gap: var(--space-6); align-items: start; }
+.admin-tip-layout .filter-card { position: static; }
 .steps { padding-left: var(--space-5); margin: var(--space-6) 0 0; }
 .steps li { padding-left: var(--space-3); }
 .steps li + li { margin-top: var(--space-6); }
@@ -87,16 +91,17 @@
 .not-found { min-height: 55vh; }
 .not-found > .eyebrow { margin-bottom: var(--space-5); }
 .startup-message { padding-block: var(--space-7); }
+.route-notice { margin-top: var(--space-5); }
 @media (max-width: 64rem) {
   .hero-grid { gap: var(--space-6); padding-block: var(--space-7); }
   .hero h1 { font-size: clamp(2.4rem, 5.4vw, 3.7rem); }
   .neighbourhood-figure { padding: var(--space-4); }
   .section-heading { gap: var(--space-6); }
-  .reports-layout, .tips-layout { grid-template-columns: minmax(13rem, .4fr) minmax(0, 1fr); gap: var(--space-5); }
+  .reports-layout, .tips-layout, .admin-tip-layout { grid-template-columns: minmax(13rem, .4fr) minmax(0, 1fr); gap: var(--space-5); }
   .card { padding: var(--space-5); }
 }
 @media (max-width: 48rem) {
-  .hero-grid, .section-heading, .status-section, .about-grid, .auth-page, .profile-grid, .reports-layout, .tips-layout { grid-template-columns: 1fr; }
+  .hero-grid, .section-heading, .status-section, .about-grid, .auth-page, .profile-grid, .reports-layout, .tips-layout, .admin-tip-layout { grid-template-columns: 1fr; }
   .hero h1 { font-size: clamp(2.7rem, 8vw, 4rem); }
   .hero-copy { max-width: 36rem; }
   .neighbourhood-figure { max-width: 32rem; width: 100%; margin-top: var(--space-4); }

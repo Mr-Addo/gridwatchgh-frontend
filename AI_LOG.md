@@ -252,3 +252,74 @@ The following evidence was performed by the student locally. It is separate from
 - Minor F5 polish items: raw category enum labels remain visible, and the mobile title/badge arrangement is cramped.
 - Comprehensive accessibility and standards audits remain outstanding.
 - Multi-page pagination, other unverified browser/API edge cases and deployed GitHub Pages verification remain outstanding. No F4 work or deployed success is claimed.
+
+## 2026-12-21 — Phase F4 administration
+
+### Request and role
+
+The student requested implementation of F4 on the frontend branch `feature/f4-gridwatch-admin`. Codex acted as an implementation assistant. The student remains responsible for reviewing the generated code, running the live frontend/backend flow with a dedicated administrator account, checking responsive/accessibility behavior and writing their own academic reflection.
+
+### Evidence consulted before changes
+
+- Frontend [AGENTS.md](./AGENTS.md), [REQUIREMENTS.md](./REQUIREMENTS.md), [README.md](./README.md), [AI_LOG.md](./AI_LOG.md), existing F0–F3 modules, templates, styles and tests.
+- Sibling backend [AGENTS.md](../gridwatchgh-backend/AGENTS.md), [API_CONTRACT.md](../gridwatchgh-backend/API_CONTRACT.md), admin routes/controllers/services/repositories/validators and [gridwatch-admin.test.js](../gridwatchgh-backend/tests/gridwatch-admin.test.js), read-only.
+- The backend contract was treated as authoritative for admin-only authorization, current database role checks, filters, pagination, soft removal, `204` removal, separate verification/community confirmation, advisory field limits, official status, publication state and fixed 24-hour metrics. No backend source, database, deployment setting or CORS policy was modified.
+
+### AI contributions and decisions
+
+- Added [gridwatch-admin.js](./assets/js/gridwatch-admin.js) for administrative query construction, positive identifier validation, backend-aligned advisory limits/payloads, paginated response checks, metrics validation and verification response checks.
+- Extended [gridwatch-auth.js](./assets/js/gridwatch-auth.js) with bearer-aware metrics, outage moderation and advisory administration methods. The API client remains the only transport path; `401` session clearing is inherited from the existing protected-request lifecycle.
+- Added admin-only hash routes, navigation visibility based on the authenticated server-returned profile role, direct-hash guest/community guards, dashboard, report moderation and advisory management templates, responsive styling and explicit loading/empty/error states.
+- The dashboard renders only server-returned `totalReports`, `registeredUsers`, `activeOutageAreaCount`, `activeOutageAreas` and `windowHours: 24`. It does not count cards or infer active areas.
+- Report moderation supports the contracted city, neighbourhood, status, verification status, removed-history, page and limit filters; shows reporter, notes, timestamps, confirmation totals and separate verification/removal state; confirms removal explicitly; validates `204`; prevents repeated actions; and reloads authoritative state after successful verification/removal.
+- Advisory administration supports category/search/publication filters and pagination, creation, editing and publish/unpublish. New payloads contain only `title`, `content`, `category` and `isPublished` (default `false`). Existing non-official tips are read-only; existing official edits preserve server-owned status and omit identifiers, timestamps and audit fields.
+- Dynamic server/user/error content continues to use text nodes or `textContent`; no HTML parsing sink, mock data, secret, dependency or unsafe URL construction was introduced. List loads abort prior requests and ignore stale responses.
+- Added focused [gridwatch-admin.test.js](./tests/gridwatch-admin.test.js) coverage for filters, false query values, pagination, identifier validation, payload filtering, endpoints, bearer methods, `204`, authoritative response shapes, `401`/`403` behavior and safe route/rendering source checks. Updated [README.md](./README.md) and [REQUIREMENTS.md](./REQUIREMENTS.md).
+
+### Agent-executed checks and limitations
+
+- Focused command: `OPENSSL_CONF=/dev/null node --test tests/gridwatch-admin.test.js tests/gridwatch-api.test.js tests/gridwatch-auth.test.js tests/gridwatch-foundation.test.js tests/gridwatch-outages.test.js tests/gridwatch-tips.test.js` passed **52 tests**, with zero failures, skips or cancellations.
+- Static command: `OPENSSL_CONF=/dev/null node scripts/gridwatch-check.mjs` passed across **19 JavaScript modules**, including relative assets/imports, navigation, unique IDs, ARIA references, CSS tokens/braces, safe-rendering sinks, whitespace and focus/reduced-motion checks.
+- Full command: `OPENSSL_CONF=/dev/null node --test` ran **53 tests**: **52 passed**. The existing preview test could not bind its temporary loopback server in the managed sandbox (`listen EPERM: operation not permitted 127.0.0.1`) before application assertions, so the full suite is not claimed as passing.
+- Exact `node --test` and `node scripts/gridwatch-check.mjs` were attempted without the environment override; Node failed before useful checks because access to the default macOS OpenSSL configuration was denied. Re-running with `OPENSSL_CONF=/dev/null` produced the results above.
+- `git diff --check` was attempted but could not start because the environment has no macOS Git developer tools (`xcode-select` failure); this is not a whitespace result. Explicit checks for `assets/js/gridwatch-admin.js` and `tests/gridwatch-admin.test.js` passed with no trailing whitespace and final newlines present. No browser, live backend account, production API/CORS, GitHub Pages, screen-reader, visual regression or manual responsive check was performed by Codex.
+- No credentials, tokens, backend tests, migrations, production writes, commits, pushes, merges, deployments or F5 work were performed.
+
+### Student verification required
+
+- Run the local backend with a dedicated administrator account and verify all three admin hashes for guest, community and administrator sessions, including direct hash entry and refresh.
+- Inspect Network requests for exact admin endpoints, query filters, page/limit values and payloads. Confirm create requests omit `isOfficial`, identifiers, timestamps and audit fields; confirm `DELETE` removal has no JSON body and returns `204`.
+- Verify dashboard values against the backend response, including the fixed 24-hour window and active-area count. Verify community confirmation counts do not change after admin verification.
+- Verify admin conflict/missing/expired/forbidden responses, mutation refreshes, pagination, removed history, advisory publication toggling, empty/loading/error states and route-change cancellation.
+- Complete keyboard, screen-reader, zoom/reflow, reduced-motion, mobile, GitHub Pages and deployed Render CORS checks. No F4 end-to-end or deployed success is claimed here.
+
+### Student-supplied Phase F4 verification — 2026-12-21
+
+This evidence was performed by the student against the local backend. It is separate from the agent-executed checks above and was not independently re-run by Codex.
+
+#### Automated and repository checks
+
+- `node --test`: **53 passed**, with **0 failed, skipped or cancelled**.
+- `node scripts/gridwatch-check.mjs`: passed across **19 JavaScript modules**.
+- `git diff --check`: passed.
+- The earlier agent sandbox limitation is preserved rather than replaced: the agent's full-suite attempt had 52 passing tests and a preview test blocked by `listen EPERM` on its temporary loopback server. Exact Node commands also encountered denied access to the default macOS OpenSSL configuration. Those agent limitations are distinct from the successful student-run results above.
+
+#### Manual local-backend verification
+
+- **Administrator authentication and navigation:** administrator login and the authenticated profile role displayed correctly. All three administrator pages were accessible to an administrator, denied to a community user and redirected unauthenticated guests to Login.
+- **Dashboard:** the server-derived dashboard initially displayed 1 report, 4 registered users, 1 active outage area, Accra, East Legon and the fixed 24-hour window. After report removal it displayed 0 reports, 4 registered users and 0 active outage areas.
+- **Report moderation:** a pending report was verified, the community confirmation count remained 1 and the public feed displayed administrator verification. A removal confirmation prompt appeared; soft removal excluded the report from the public feed; removed-report history returned two historical reports with verification and removal details.
+- **Advisory management:** existing official advisories were editable and general educational tips were read-only. A new unpublished official advisory was created, then its title, category and content were edited. `createdAt` was preserved and `updatedAt` changed. Publication made the advisory publicly searchable and it was successfully bookmarked. Unpublication excluded it from public search and Saved Tips. The test advisory was left unpublished.
+- **Responsive verification:** desktop and Safari mobile at **390 × 844** were inspected for administrator navigation, dashboard, moderation filters, removed-report cards, advisory creation, filtering and editing forms. After resetting and applying filters, removed-report history returned two reports on mobile. No blocking layout issue was observed in the supplied evidence.
+
+#### Non-blocking F5 polish items and remaining limitations
+
+- Crowded desktop administrator navigation and wrapping brand.
+- Excessively long expanded mobile administrator menu.
+- Raw category enum labels and inconsistent free-text categories.
+- Cramped mobile advisory title and badge layout.
+- Dropdown sizing and spacing consistency.
+- Presentation of lowercase server-returned area names.
+- Planned ECG-inspired colour palette, preserving independent GridWatch branding, accessibility and existing functionality.
+- Previously documented F2/F3 polish items remain in their original records, including the F2 confirmation-button reappearance after refresh and the F3 category/title-badge notes.
+- Comprehensive accessibility and standards audits, multi-page pagination, untested live API error paths and deployed GitHub Pages verification remain outstanding. No independent Codex browser/live-backend verification is claimed.

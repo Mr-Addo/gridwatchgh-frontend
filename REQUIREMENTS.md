@@ -65,6 +65,34 @@ No credentials, hardcoded JWTs, administrator passwords, databases, backend file
 
 F3 student-noted F5 polish items: raw category enum labels remain visible, and the mobile title/badge arrangement is cramped.
 
+### Student-supplied Phase F4 verification — 2026-12-21
+
+This verification was performed by the student against the local backend and is separate from the agent-run evidence in [AI_LOG.md](./AI_LOG.md). Codex did not independently re-run the browser/backend flow.
+
+- **Automated:** `node --test` reported **53 passed**, with **0 failed, skipped or cancelled**. `node scripts/gridwatch-check.mjs` passed across **19 JavaScript modules**. `git diff --check` passed.
+- **Authentication/navigation:** the administrator profile role displayed correctly; all three administrator pages were accessible to an administrator, denied to a community user and redirected unauthenticated guests to Login.
+- **Dashboard:** server-derived values initially showed 1 report, 4 registered users, 1 active outage area (Accra, East Legon) and a fixed 24-hour window; after removal they showed 0 reports, 4 registered users and 0 active outage areas.
+- **Moderation:** verification preserved the community confirmation count at 1 and appeared in the public feed. Removal required confirmation, was soft, excluded the report publicly and produced two historical removed reports with verification/removal details.
+- **Advisories:** official tips were editable, general educational tips were read-only, and a new unpublished official advisory was created. Title/category/content editing preserved `createdAt` and changed `updatedAt`; publication enabled public search and bookmarking; unpublication removed it from public search and Saved Tips; the test advisory was left unpublished.
+- **Responsive:** desktop and Safari mobile at **390 × 844** were inspected across administrator navigation, dashboard, moderation filters/history and advisory creation/filter/edit forms. Two removed reports were returned on mobile after resetting and applying filters, with no blocking layout issue observed.
+
+Non-blocking F5 polish items are crowded desktop administrator navigation and wrapping brand, the long expanded mobile administrator menu, raw category enum and inconsistent free-text labels, cramped mobile advisory title/badge layout, dropdown sizing/spacing, lowercase server-returned area presentation, and a planned ECG-inspired palette that will preserve GridWatch branding, accessibility and existing functionality. Previously recorded F2/F3 polish items remain unchanged.
+
+Outstanding checks are comprehensive accessibility/standards auditing, multi-page pagination, untested live API error paths and deployed GitHub Pages verification. The earlier agent sandbox limitation remains distinct from the successful student-run test suite: the agent's preview test was blocked by `listen EPERM`, and exact Node commands encountered denied macOS OpenSSL configuration access.
+
+## F4 administration
+
+| ID | Requirement | Implementation | Verification status |
+| --- | --- | --- | --- |
+| ADM-01 | Admin-only navigation and protected routes | Added admin-only navigation and `#/admin`, `#/admin/outages` and `#/admin/tips`; guest/community hashes redirect before rendering using the authenticated profile's server-returned `role`; backend remains authoritative | Implemented; student verified administrator access, community denial and guest redirects for all three routes; comprehensive accessibility and failure-path checks remain pending |
+| ADM-02 | Report moderation and verification | Added `GET /api/admin/outages` and `PATCH /api/admin/outages/:id/verify`, with contract filters, pagination, report details, timestamps, confirmation counts, separate verification state, duplicate-action prevention and authoritative refresh | Implemented; student verified pending-report verification, unchanged community count of 1 and public-feed administrator verification; broader API edge checks remain pending |
+| ADM-03 | Safe report removal and history | Added explicit confirmation before `DELETE /api/admin/outages/:id`, `204` validation, disabled repeated/invalid actions, removal state and opt-in `includeRemoved` history | Implemented; student verified the confirmation prompt, soft removal, public-feed exclusion and two-report removed history with verification/removal details; broader conflict checks remain pending |
+| ADM-04 | Official advisory creation | Added `GET/POST /api/admin/tips`; creation validates backend limits and sends only `title`, `content`, `category` and `isPublished`, defaulting new advisories to unpublished while the server assigns official status | Implemented; student verified creation of a new unpublished official advisory and backend-aligned editing fields; live error-path checks remain pending |
+| ADM-05 | Advisory editing and publication | Added category/search/publication filters, pagination, official-tip editing and publish/unpublish control; non-official tips are read-only and server-owned identifiers/timestamps/status/audit fields are not submitted | Implemented; student verified official editing, general-tip read-only behavior, publication/search, bookmark, unpublication and Saved Tips exclusion; multi-page pagination remains pending |
+| ADM-06 | Server-derived dashboard metrics | Added `GET /api/admin/metrics` dashboard showing returned `totalReports`, `registeredUsers`, `activeOutageAreaCount`, `activeOutageAreas` and fixed `windowHours: 24`; no client-side metric recalculation | Implemented; student verified initial 1/4/1 metrics with Accra, East Legon and fixed 24 hours, then 0/4/0 after removal; no client-side recalculation is claimed |
+| ADM-07 | Authorization and failure handling | Admin methods reuse bearer auth; `401` clears session and redirects to Login, `403` renders safe permission feedback, network/invalid/empty/loading states are explicit and stale list responses are ignored | Implemented; student verified role-based route outcomes; live forced `401`/`403`, network and stale-response browser checks remain pending |
+| ADM-08 | F4 tests and documentation | Added [gridwatch-admin.js](./assets/js/gridwatch-admin.js), [gridwatch-admin.test.js](./tests/gridwatch-admin.test.js), admin templates/styles/routes and updated project records | Implemented; student reports **53 tests passed**, static checks across **19 JavaScript modules**, and `git diff --check` passed; responsive inspection found no blocking issue, while comprehensive audits remain pending |
+
 ## Conflicts and open questions found before implementation
 
 - Backend guidance requires CommonJS; this frontend explicitly requires ES modules. Apply each rule in its own repository.
@@ -79,8 +107,8 @@ F3 student-noted F5 polish items: raw category enum labels remain visible, and t
 - [x] OUT-01–OUT-06: report submission, canonical status/duration/notes/timestamps, public feed filters and pagination integrated on the frontend; student verification recorded for the listed F2 flows.
 - [x] COM-01 and COM-05: same-area confirmations and profile-scoped 24-hour area summary integrated on the frontend; student verification recorded for the listed F2 flows.
 - [x] COM-02–COM-04: published safety guides, category/search filtering and authenticated bookmarks integrated in F3; targeted local student verification is recorded, while broader browser/API acceptance remains pending.
-- [ ] ADM-01–ADM-08: authorized moderation, official advisories and real metrics.
-- [ ] TECH-05: full HTML/CSS/vanilla JS frontend integration across all examination phases; F0–F3 slices implemented, with later administration still pending.
+- [x] ADM-01–ADM-08: authorized moderation, official advisories and real metrics integrated on the frontend; targeted student local-backend verification is recorded below.
+- [x] TECH-05: full HTML/CSS/vanilla JS frontend integration across F0–F4 slices; comprehensive accessibility and end-to-end acceptance remain pending.
 - [ ] TECH-08: GitHub Pages deployment and browser evidence.
 - [ ] End-to-end accessibility, integration and examination acceptance.
 
@@ -93,6 +121,8 @@ The student supplied evidence for the deployed backend (92 tests, zero audit vul
 - [ ] Student completes comprehensive viewport, screen-reader, zoom and reduced-motion auditing.
 - [x] Student records targeted F2 verification for submission, feed/filter behavior, confirmations, My Area, guest/protected routing and Safari mobile rendering at 390 × 844.
 - [x] Student records targeted F3 verification for public tips, filters, timestamps/official indicators, guest sign-in prompts, bookmark persistence, Saved tips protection and desktop/mobile rendering.
+- [x] Student verifies F4 guest/community/admin route guards, dashboard metrics, moderation filters/actions/history, advisory creation/editing/publication and responsive layouts against the local backend; the supplied evidence is recorded below.
+- [ ] Student completes comprehensive F4 accessibility/standards checks, multi-page pagination and live API error-path checks (`401`/`403`/`409`, network and stale responses).
 - [ ] Student verifies F3 multi-page pagination, duplicate/missing/expired and other browser/API edge outcomes, comprehensive accessibility/standards behavior and deployed GitHub Pages integration.
 - [ ] Student verifies remaining edge cases, including the known confirmation-button reappearance after refresh, beyond the documented duplicate-response behavior.
 - [ ] Student verifies safe request cancellation.

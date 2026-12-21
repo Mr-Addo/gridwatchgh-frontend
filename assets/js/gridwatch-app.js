@@ -28,8 +28,10 @@ function adaptNavigation() {
 
 function renderNavigation(user) {
   const signedIn = Boolean(user);
+  const isAdmin = user?.role === 'admin';
   navigation.querySelectorAll('[data-guest-nav]').forEach((item) => { item.hidden = signedIn; });
   navigation.querySelectorAll('[data-auth-nav]').forEach((item) => { item.hidden = !signedIn; });
+  navigation.querySelectorAll('[data-admin-nav]').forEach((item) => { item.hidden = !isAdmin; });
 }
 
 menuButton.addEventListener('click', () => {
@@ -63,9 +65,21 @@ let disposeView = () => {};
 let firstRender = true;
 
 function navigate(route) {
-  if (['profile', 'report', 'summary', 'saved'].includes(route.name) && !auth.getUser()) {
+  const protectedRoute = ['profile', 'report', 'summary', 'saved'].includes(route.name);
+  const adminRoute = ['admin', 'admin-outages', 'admin-tips'].includes(route.name);
+  if (protectedRoute && !auth.getUser()) {
     auth.setNotice(`Please sign in to view ${route.name === 'profile' ? 'your profile' : 'this page'}.`);
     if (window.location.hash !== '#/login') window.location.hash = '#/login';
+    return;
+  }
+  if (adminRoute && !auth.getUser()) {
+    auth.setNotice('Please sign in to access administrator tools.');
+    if (window.location.hash !== '#/login') window.location.hash = '#/login';
+    return;
+  }
+  if (adminRoute && auth.getUser()?.role !== 'admin') {
+    auth.setNotice('Administrator access is required for that page.');
+    if (window.location.hash !== '#/') window.location.hash = '#/';
     return;
   }
   disposeView();
@@ -89,7 +103,7 @@ async function initialize() {
   renderNavigation(auth.getUser());
   auth.subscribe(({ user }) => {
     renderNavigation(user);
-    if (!user && ['profile', 'report', 'summary', 'saved'].includes(resolveRoute(window.location.hash).name)) {
+    if (!user && ['profile', 'report', 'summary', 'saved', 'admin', 'admin-outages', 'admin-tips'].includes(resolveRoute(window.location.hash).name)) {
       auth.setNotice('Your session has expired. Please sign in again.');
       window.location.hash = '#/login';
     }

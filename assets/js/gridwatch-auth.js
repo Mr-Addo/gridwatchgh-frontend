@@ -1,4 +1,5 @@
 import { ApiError } from './gridwatch-api.js';
+import { adminOutageActionPath, adminResourceId } from './gridwatch-admin.js';
 import { tipIdPath } from './gridwatch-tips.js';
 
 export const AUTH_STORAGE_KEY = 'gridwatchgh.auth.token';
@@ -205,6 +206,27 @@ export function createAuthStore({ api, storage = globalThis.sessionStorage } = {
       return profile;
     },
     getAreaSummary: (options = {}) => protectedRequest('/outages/summary', options),
+    getAdminMetrics: (options = {}) => protectedRequest('/admin/metrics', options),
+    getAdminOutages: (options = {}) => protectedRequest('/admin/outages', options),
+    verifyAdminOutage: (reportId, options = {}) => protectedRequest(adminOutageActionPath(reportId, 'verify'), {
+      ...options,
+      method: 'PATCH',
+    }),
+    removeAdminOutage: (reportId, options = {}) => protectedRequest(adminOutageActionPath(reportId, 'remove'), {
+      ...options,
+      method: 'DELETE',
+    }),
+    getAdminTips: (options = {}) => protectedRequest('/admin/tips', options),
+    createAdminTip: (payload, options = {}) => protectedRequest('/admin/tips', {
+      ...options,
+      method: 'POST',
+      body: payload,
+    }),
+    updateAdminTip: (tipId, payload, options = {}) => protectedRequest(`/admin/tips/${adminResourceId(tipId)}`, {
+      ...options,
+      method: 'PATCH',
+      body: payload,
+    }),
     getTipBookmarks: (options = {}) => protectedRequest('/tips/bookmarks', options),
     bookmarkTip: (tipId, options = {}) => protectedRequest(tipIdPath(tipId), {
       ...options,
