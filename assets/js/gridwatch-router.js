@@ -6,6 +6,8 @@ const routes = Object.freeze({
   '/profile': Object.freeze({ name: 'profile', title: 'Your profile' }),
   '/updates': Object.freeze({ name: 'updates', title: 'Power updates' }),
   '/outages': Object.freeze({ name: 'updates', title: 'Power updates' }),
+  '/tips': Object.freeze({ name: 'tips', title: 'Safety tips' }),
+  '/saved': Object.freeze({ name: 'saved', title: 'Saved tips' }),
   '/report': Object.freeze({ name: 'report', title: 'Report a power update' }),
   '/my-area': Object.freeze({ name: 'summary', title: 'My area summary' }),
   '/summary': Object.freeze({ name: 'summary', title: 'My area summary' }),

@@ -63,7 +63,7 @@ let disposeView = () => {};
 let firstRender = true;
 
 function navigate(route) {
-  if (['profile', 'report', 'summary'].includes(route.name) && !auth.getUser()) {
+  if (['profile', 'report', 'summary', 'saved'].includes(route.name) && !auth.getUser()) {
     auth.setNotice(`Please sign in to view ${route.name === 'profile' ? 'your profile' : 'this page'}.`);
     if (window.location.hash !== '#/login') window.location.hash = '#/login';
     return;
@@ -89,7 +89,7 @@ async function initialize() {
   renderNavigation(auth.getUser());
   auth.subscribe(({ user }) => {
     renderNavigation(user);
-    if (!user && ['profile', 'report', 'summary'].includes(resolveRoute(window.location.hash).name)) {
+    if (!user && ['profile', 'report', 'summary', 'saved'].includes(resolveRoute(window.location.hash).name)) {
       auth.setNotice('Your session has expired. Please sign in again.');
       window.location.hash = '#/login';
     }

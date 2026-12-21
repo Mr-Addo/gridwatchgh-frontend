@@ -68,6 +68,9 @@
 .feature-link { color: inherit; text-decoration: none; }
 .feature-link:hover { color: var(--color-navy); }
 .reports-layout { display: grid; grid-template-columns: minmax(15rem, .34fr) minmax(0, 1fr); gap: var(--space-6); align-items: start; }
+.tips-layout { display: grid; grid-template-columns: minmax(15rem, .34fr) minmax(0, 1fr); gap: var(--space-6); align-items: start; }
+.tips-page .page-intro { margin-bottom: var(--space-6); }
+.saved-tips-page > section { min-width: 0; }
 .filter-card { position: sticky; top: var(--space-5); }
 .feed-panel { min-width: 0; }
 .summary-page .page-intro { margin-bottom: var(--space-6); }
@@ -89,11 +92,11 @@
   .hero h1 { font-size: clamp(2.4rem, 5.4vw, 3.7rem); }
   .neighbourhood-figure { padding: var(--space-4); }
   .section-heading { gap: var(--space-6); }
-  .reports-layout { grid-template-columns: minmax(13rem, .4fr) minmax(0, 1fr); gap: var(--space-5); }
+  .reports-layout, .tips-layout { grid-template-columns: minmax(13rem, .4fr) minmax(0, 1fr); gap: var(--space-5); }
   .card { padding: var(--space-5); }
 }
 @media (max-width: 48rem) {
-  .hero-grid, .section-heading, .status-section, .about-grid, .auth-page, .profile-grid, .reports-layout { grid-template-columns: 1fr; }
+  .hero-grid, .section-heading, .status-section, .about-grid, .auth-page, .profile-grid, .reports-layout, .tips-layout { grid-template-columns: 1fr; }
   .hero h1 { font-size: clamp(2.7rem, 8vw, 4rem); }
   .hero-copy { max-width: 36rem; }
   .neighbourhood-figure { max-width: 32rem; width: 100%; margin-top: var(--space-4); }

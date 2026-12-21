@@ -10,6 +10,15 @@ import {
   recencySince,
   validateOutageReportForm,
 } from './gridwatch-outages.js';
+import {
+  TIP_BOOKMARK_LIMIT,
+  TIP_PAGE_LIMIT,
+  bookmarkIdSet,
+  bookmarkResponseIsValid,
+  buildTipQuery,
+  isTipPage,
+  officialTipLabel,
+} from './gridwatch-tips.js';
 import { element, emptyState, loadingIndicator, showMessage, statusIndicator } from './gridwatch-ui.js';
 
 function formValues(form, fields) {
@@ -65,6 +74,15 @@ function readableError(error, context) {
   if (context === 'login' && error?.status === 401) return 'The email or password is incorrect.';
   if (context === 'confirm' && (error?.code === 'CONFLICT' || error?.status === 409)) {
     return 'You have already confirmed this report.';
+  }
+  if (context === 'bookmark' && (error?.code === 'CONFLICT' || error?.status === 409)) {
+    return 'This tip is already saved.';
+  }
+  if (context === 'bookmark-remove' && (error?.code === 'NOT_FOUND' || error?.status === 404)) {
+    return 'This saved tip was already removed.';
+  }
+  if (context === 'bookmark' && (error?.code === 'NOT_FOUND' || error?.status === 404)) {
+    return 'This tip is no longer available to save.';
   }
   if (error?.code === 'CONFLICT' || error?.status === 409) return 'An account with that email already exists.';
   if (error?.status >= 500) return 'The service could not complete that request. Please try again.';
@@ -276,6 +294,241 @@ function formatTimestamp(value) {
     dateStyle: 'medium',
     timeStyle: 'short',
   }).format(timestamp);
+}
+
+function tipText(value, fallback = '') {
+  return typeof value === 'string' && value.trim() ? value : fallback;
+}
+
+function createTipCard(tip, { auth, bookmarked = false, onBookmarkChange } = {}) {
+  const title = tipText(tip?.title, 'Untitled safety tip');
+  const card = element('article', { className: 'card tip-card' });
+  const header = element('div', { className: 'tip-card-header' });
+  const heading = element('div', { className: 'tip-card-heading' });
+  heading.append(
+    element('p', { text: tipText(tip?.category, 'Uncategorised'), className: 'eyebrow tip-category' }),
+    element('h3', { text: title }),
+  );
+  header.append(heading, element('span', {
+    text: officialTipLabel(tip?.isOfficial),
+    className: `tip-official${tip?.isOfficial === true ? ' tip-official--official' : ''}`,
+  }));
+  card.append(header);
+  card.append(element('p', { text: tipText(tip?.content, 'No content was supplied.'), className: 'tip-content' }));
+
+  const meta = element('p', { className: 'tip-meta' });
+  meta.append(document.createTextNode('Published: '), element('time', { text: formatTimestamp(tip?.publishedAt) }));
+  if (tip?.bookmarkedAt) {
+    meta.append(document.createTextNode(' · Saved: '), element('time', { text: formatTimestamp(tip.bookmarkedAt) }));
+  }
+  card.append(meta);
+
+  const actions = element('div', { className: 'tip-actions' });
+  const message = element('span', { className: 'form-help' });
+  message.setAttribute('role', 'status');
+  message.setAttribute('aria-live', 'polite');
+  let isBookmarked = bookmarked;
+  let submitting = false;
+  const updateButton = (button) => {
+    button.textContent = isBookmarked ? 'Remove saved tip' : 'Save tip';
+    button.setAttribute('aria-label', `${isBookmarked ? 'Remove saved tip' : 'Save tip'}: ${title}`);
+  };
+
+  if (!auth?.hasSession()) {
+    const link = element('a', { text: 'Sign in to save', className: 'button button--secondary' });
+    link.href = '#/login';
+    link.setAttribute('aria-label', `Sign in to save: ${title}`);
+    actions.append(link);
+  } else {
+    const button = element('button', { className: 'button button--secondary' });
+    button.type = 'button';
+    updateButton(button);
+    button.addEventListener('click', async () => {
+      if (submitting) return;
+      submitting = true;
+      button.disabled = true;
+      message.textContent = '';
+      const nextState = !isBookmarked;
+      button.replaceChildren(loadingIndicator(nextState ? 'Saving…' : 'Removing…'));
+      try {
+        if (nextState) {
+          const result = await auth.bookmarkTip(tip?.id);
+          if (!bookmarkResponseIsValid(result, tip?.id)) {
+            throw new ApiError('The service returned an unexpected bookmark response.', { code: 'INVALID_RESPONSE' });
+          }
+          isBookmarked = true;
+          message.textContent = 'Tip saved.';
+        } else {
+          const result = await auth.removeTipBookmark(tip?.id);
+          if (result !== null) {
+            throw new ApiError('The service returned an unexpected bookmark removal response.', { code: 'INVALID_RESPONSE' });
+          }
+          isBookmarked = false;
+          message.textContent = 'Tip removed from saved tips.';
+        }
+        updateButton(button);
+        onBookmarkChange?.(tip?.id, isBookmarked);
+      } catch (error) {
+        if (error?.status === 401) {
+          auth.setNotice('Your session has expired. Please sign in again.');
+          window.location.hash = '#/login';
+          return;
+        }
+        message.textContent = readableError(error, nextState ? 'bookmark' : 'bookmark-remove');
+        updateButton(button);
+      } finally {
+        submitting = false;
+        button.disabled = false;
+      }
+    });
+    actions.append(button, message);
+  }
+  card.append(actions);
+  return card;
+}
+
+function tipPagination(data, fallbackPage) {
+  const totalPages = Number.isSafeInteger(data?.pagination?.totalPages) ? data.pagination.totalPages : 0;
+  const page = Number.isSafeInteger(data?.pagination?.page) ? data.pagination.page : fallbackPage;
+  const totalItems = Number.isSafeInteger(data?.pagination?.totalItems) ? data.pagination.totalItems : null;
+  return { totalPages, page, totalItems };
+}
+
+function redirectExpiredTipSession(auth) {
+  auth.setNotice('Your session has expired. Please sign in again.');
+  window.location.hash = '#/login';
+}
+
+function renderTips(outlet, { api, auth, saved = false }) {
+  const form = saved ? null : outlet.querySelector('[data-tip-filters]');
+  const feed = outlet.querySelector(saved ? '[data-saved-feed]' : '[data-tip-feed]');
+  const region = outlet.querySelector(saved ? '[data-saved-message]' : '[data-tip-message]');
+  const count = outlet.querySelector(saved ? '[data-saved-count]' : '[data-tip-count]');
+  const pagination = outlet.querySelector(saved ? '[data-saved-pagination]' : '[data-tip-pagination]');
+  const previous = outlet.querySelector(saved ? '[data-saved-previous]' : '[data-tip-previous]');
+  const next = outlet.querySelector(saved ? '[data-saved-next]' : '[data-tip-next]');
+  const pageText = outlet.querySelector(saved ? '[data-saved-page]' : '[data-tip-page]');
+  let disposed = false;
+  let requestId = 0;
+  let controller;
+  let currentPage = 1;
+  const publicBookmarkIds = new Set();
+
+  const getFilters = () => saved
+    ? { page: currentPage, limit: TIP_PAGE_LIMIT }
+    : buildTipQuery({
+      category: form.elements.category.value,
+      search: form.elements.search.value,
+      page: currentPage,
+      limit: TIP_PAGE_LIMIT,
+    });
+
+  const setPagination = (data, fallbackPage) => {
+    const info = tipPagination(data, fallbackPage);
+    currentPage = info.page;
+    count.textContent = info.totalItems === null ? '' : `${info.totalItems} tip${info.totalItems === 1 ? '' : 's'}`;
+    pagination.hidden = info.totalPages <= 1;
+    previous.disabled = info.page <= 1;
+    next.disabled = info.totalPages === 0 || info.page >= info.totalPages;
+    pageText.textContent = info.totalPages > 0 ? `Page ${info.page} of ${info.totalPages}` : '';
+  };
+
+  const load = async (page = 1) => {
+    controller?.abort();
+    controller = new AbortController();
+    const thisRequest = ++requestId;
+    currentPage = page;
+    if (!saved) publicBookmarkIds.clear();
+    feed.replaceChildren(loadingIndicator(saved ? 'Loading saved tips…' : 'Loading safety tips…'));
+    showMessage(region, saved ? 'Loading saved tips…' : 'Loading safety tips…', 'info');
+    pagination.hidden = true;
+    try {
+      const data = saved
+        ? await auth.getTipBookmarks({ query: { page, limit: TIP_PAGE_LIMIT }, signal: controller.signal })
+        : await api.request('/tips', { query: getFilters(), signal: controller.signal });
+      if (disposed || thisRequest !== requestId) return;
+      if (!isTipPage(data)) throw new ApiError('The service returned an unexpected safety tip feed.', { code: 'INVALID_RESPONSE' });
+
+      let bookmarkWarning = '';
+      if (!saved && auth.hasSession()) {
+        try {
+          let bookmarkData = await auth.getTipBookmarks({ query: { page: 1, limit: TIP_BOOKMARK_LIMIT }, signal: controller.signal });
+          if (!isTipPage(bookmarkData)) throw new ApiError('The service returned an unexpected saved tip list.', { code: 'INVALID_RESPONSE' });
+          bookmarkIdSet(bookmarkData.items).forEach((id) => publicBookmarkIds.add(id));
+          const bookmarkPages = Number.isSafeInteger(bookmarkData.pagination.totalPages)
+            ? bookmarkData.pagination.totalPages : 1;
+          for (let bookmarkPage = 2; bookmarkPage <= bookmarkPages; bookmarkPage += 1) {
+            bookmarkData = await auth.getTipBookmarks({ query: { page: bookmarkPage, limit: TIP_BOOKMARK_LIMIT }, signal: controller.signal });
+            if (!isTipPage(bookmarkData)) throw new ApiError('The service returned an unexpected saved tip list.', { code: 'INVALID_RESPONSE' });
+            bookmarkIdSet(bookmarkData.items).forEach((id) => publicBookmarkIds.add(id));
+          }
+        } catch (error) {
+          if (error?.status === 401) {
+            publicBookmarkIds.clear();
+            bookmarkWarning = 'Your session expired. Sign in again to save tips.';
+          } else if (error?.code !== 'ABORTED') {
+            bookmarkWarning = 'Tips loaded, but saved-tip state could not be refreshed.';
+          }
+        }
+      }
+      if (disposed || thisRequest !== requestId) return;
+      feed.replaceChildren();
+      if (data.items.length === 0) {
+        feed.append(emptyState(
+          saved ? 'You have no saved tips yet.' : 'No safety tips match these filters.',
+          saved ? 'Save a published tip to find it here later.' : 'Try another category or search term. The service returned no published tips.',
+        ));
+      } else {
+        data.items.forEach((tip) => {
+          const card = createTipCard(tip, {
+            auth,
+            bookmarked: saved || publicBookmarkIds.has(tip.id),
+            onBookmarkChange: (tipId, isBookmarked) => {
+              if (isBookmarked) publicBookmarkIds.add(tipId);
+              else publicBookmarkIds.delete(tipId);
+              if (saved && !isBookmarked && !disposed) window.setTimeout(() => load(currentPage), 0);
+            },
+          });
+          feed.append(card);
+        });
+      }
+      setPagination(data, page);
+      showMessage(region, bookmarkWarning || (data.items.length === 0
+        ? (saved ? 'No saved tips were returned by the service.' : 'No published tips were returned by the service.')
+        : (saved ? 'Saved tips loaded.' : 'Safety tips loaded.')), bookmarkWarning ? 'warning' : data.items.length === 0 ? 'info' : 'success');
+    } catch (error) {
+      if (disposed || thisRequest !== requestId || error?.code === 'ABORTED') return;
+      feed.replaceChildren(emptyState(
+        saved ? 'Saved tips could not be loaded.' : 'Safety tips could not be loaded.',
+        readableError(error, saved ? 'saved-tips' : 'tips'),
+      ));
+      count.textContent = '';
+      pagination.hidden = true;
+      if (error?.status === 401 && saved) {
+        redirectExpiredTipSession(auth);
+        return;
+      }
+      showMessage(region, readableError(error, saved ? 'saved-tips' : 'tips'), 'error');
+    }
+  };
+
+  const submitFilters = (event) => { event.preventDefault(); load(1); };
+  const resetFilters = () => window.setTimeout(() => load(1), 0);
+  const previousPage = () => { if (!previous.disabled) load(currentPage - 1); };
+  const nextPage = () => { if (!next.disabled) load(currentPage + 1); };
+  form?.addEventListener('submit', submitFilters);
+  form?.addEventListener('reset', resetFilters);
+  previous.addEventListener('click', previousPage);
+  next.addEventListener('click', nextPage);
+  load(1);
+  return () => {
+    disposed = true;
+    controller?.abort();
+    form?.removeEventListener('submit', submitFilters);
+    form?.removeEventListener('reset', resetFilters);
+    previous.removeEventListener('click', previousPage);
+    next.removeEventListener('click', nextPage);
+  };
 }
 
 function formatDuration(value) {
@@ -659,6 +912,8 @@ export function renderView(route, outlet, { api, auth }) {
   if (route.name === 'login') return renderLogin(outlet, { api, auth });
   if (route.name === 'profile') return renderProfile(outlet, { auth });
   if (route.name === 'updates') return renderUpdates(outlet, { api, auth });
+  if (route.name === 'tips') return renderTips(outlet, { api, auth });
+  if (route.name === 'saved') return renderTips(outlet, { api, auth, saved: true });
   if (route.name === 'report') return renderOutageReport(outlet, { auth });
   if (route.name === 'summary') return renderSummary(outlet, { auth });
   return () => {};

@@ -1,4 +1,5 @@
 import { ApiError } from './gridwatch-api.js';
+import { tipIdPath } from './gridwatch-tips.js';
 
 export const AUTH_STORAGE_KEY = 'gridwatchgh.auth.token';
 export const REGISTRATION_LIMITS = Object.freeze({
@@ -204,6 +205,15 @@ export function createAuthStore({ api, storage = globalThis.sessionStorage } = {
       return profile;
     },
     getAreaSummary: (options = {}) => protectedRequest('/outages/summary', options),
+    getTipBookmarks: (options = {}) => protectedRequest('/tips/bookmarks', options),
+    bookmarkTip: (tipId, options = {}) => protectedRequest(tipIdPath(tipId), {
+      ...options,
+      method: 'POST',
+    }),
+    removeTipBookmark: (tipId, options = {}) => protectedRequest(tipIdPath(tipId), {
+      ...options,
+      method: 'DELETE',
+    }),
     createOutageReport: (payload, options = {}) => protectedRequest('/outages', {
       ...options,
       method: 'POST',

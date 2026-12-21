@@ -190,3 +190,65 @@ The following evidence was performed and supplied by the student. It is separate
 
 - The confirmation button reappears after refresh because the public feed does not expose the current user’s prior-confirmation state. This is a known UX limitation; the backend correctly rejects the duplicate and the count remains 1.
 - Comprehensive accessibility auditing, untested edge cases and live GitHub Pages/deployed-origin verification remain outstanding. No F3 work, credentials, backend changes, commits, pushes, merges or deployments are included in this record.
+
+## 2026-12-21 — Phase F3 safety tips and bookmarks
+
+### Request and role
+
+The student requested implementation of F3 on the frontend branch `feature/f3-gridwatch-tips`. Codex acted as an implementation assistant. The student remains responsible for reviewing the generated code, running the live frontend/backend flow with a dedicated account, checking responsive/accessibility behavior and writing their own academic reflection.
+
+### Evidence consulted before changes
+
+- Frontend [AGENTS.md](./AGENTS.md), [REQUIREMENTS.md](./REQUIREMENTS.md), [README.md](./README.md), [AI_LOG.md](./AI_LOG.md), existing F0–F2 modules, templates, styles and tests.
+- Sibling backend [API_CONTRACT.md](../gridwatchgh-backend/API_CONTRACT.md), read-only, including the safety-tip and bookmark contracts.
+- The backend contract was treated as authoritative for response envelopes, pagination, authentication, server-owned `isOfficial`, publication timestamps, `201` bookmark creation, duplicate `409`, missing `404`, expired `401` and `204` bookmark removal. No backend source, database, deployment setting or CORS policy was modified.
+
+### AI contributions and decisions
+
+- Added [gridwatch-tips.js](./assets/js/gridwatch-tips.js) for normalized category/search/page queries, positive bookmark ID paths, paginated response checks, server-derived bookmark ID sets, official-status labels and bookmark response validation.
+- Extended [gridwatch-auth.js](./assets/js/gridwatch-auth.js) with bearer-aware tip bookmark list, create and remove methods using only the contracted endpoints.
+- Added public `#/tips` and protected `#/saved` routes, navigation, responsive templates, Home/About updates and compatibility-preserving protected-route behavior.
+- Added a public tips feed with category/search filters, reset, server pagination, loading/error/empty states, publication metadata and an indicator based only on the returned `isOfficial` boolean.
+- Added server-derived bookmark state refresh for signed-in public-feed visitors, sign-in prompts for guests, save/remove controls, Saved tips pagination, and readable feedback for duplicate, missing, expired, network and invalid-response cases. Successful deletion requires the API client’s `null` result from HTTP 204.
+- Kept dynamic title/content/category/error values in `textContent`/text nodes; no HTML parsing sink or fabricated tip content/status was introduced. Existing F0–F2 reports, confirmations, summaries, authentication and profile flows were preserved.
+- Added focused [gridwatch-tips.test.js](./tests/gridwatch-tips.test.js) coverage and updated [README.md](./README.md), [REQUIREMENTS.md](./REQUIREMENTS.md) and this log. Administrative F4 features were not implemented.
+
+### Agent-executed checks and limitations
+
+- Focused command: `OPENSSL_CONF=/dev/null node --test tests/gridwatch-api.test.js tests/gridwatch-auth.test.js tests/gridwatch-foundation.test.js tests/gridwatch-outages.test.js tests/gridwatch-tips.test.js` passed **47 tests**, with zero failures, skips or cancellations.
+- Static command: `OPENSSL_CONF=/dev/null node scripts/gridwatch-check.mjs` passed across **17 JavaScript modules**.
+- Full command: `OPENSSL_CONF=/dev/null node --test` was run. The application tests passed, but the existing preview test could not bind its temporary loopback server in the managed sandbox (`listen EPERM: operation not permitted 127.0.0.1`) before its application assertions. The full suite is not claimed as passing.
+- The static checker also validated final newlines and trailing whitespace for the new tip module/test and all changed source files. `git diff --check` was not executed because Git developer tooling is unavailable in this environment.
+- No browser, live backend account, production API/CORS, GitHub Pages, screen-reader, visual regression or manual responsive check was performed by Codex. No credentials, tokens, backend tests, migrations, production writes, commits, pushes, merges or deployments were performed.
+
+### Student verification required
+
+- With the documented backend running, verify public tip loading, category/search matching, pagination, reset, empty/error states, server timestamps and official indicators.
+- Verify guest bookmark controls redirect to sign-in; authenticated save/remove state persists after refresh; Saved tips is protected and paginated; and the browser Network panel shows only the four contracted F3 endpoints with bearer headers only on protected calls.
+- Verify backend-authoritative duplicate `409`, missing `404`, expired `401`, successful bookmark `201` and removal `204` feedback, plus route-change cancellation and no stale card updates.
+- Complete keyboard, screen-reader, zoom/reflow, reduced-motion, mobile, GitHub Pages and deployed Render CORS checks. These remain pending and no end-to-end F3 completion is claimed.
+
+### Student-supplied Phase F3 verification — 2026-12-21
+
+The following evidence was performed by the student locally. It is separate from the agent-executed checks above and was not independently re-run by Codex.
+
+#### Automated and repository checks
+
+- Full `node --test`: **48 passed**, with **0 failed, skipped or cancelled**.
+- Static consistency checks passed across **17 JavaScript modules**.
+- `git diff --check` passed for tracked changes.
+
+#### Manual F3 verification
+
+- The public feed displayed **10 published tips** with publication timestamps and official/general indicators.
+- The Safety category returned **2 tips**; generator search returned **2**; a nonmatching search returned **0**; reset restored the feed.
+- Ama saved an official and a general tip. Both appeared in Saved Tips with saved timestamps. Removing the general tip updated both views.
+- Kwame had no saved tips. Signing back in as Ama restored her remaining bookmark with its original timestamp.
+- Desktop and Safari **390 × 844** mobile layouts rendered correctly.
+- Logged-out direct access to `#/saved` redirected to Login with the required message, hid protected navigation and exposed no bookmarks. Public tips remained accessible with **Sign in to save**.
+
+#### F5 polish items and remaining limitations
+
+- Minor F5 polish items: raw category enum labels remain visible, and the mobile title/badge arrangement is cramped.
+- Comprehensive accessibility and standards audits remain outstanding.
+- Multi-page pagination, other unverified browser/API edge cases and deployed GitHub Pages verification remain outstanding. No F4 work or deployed success is claimed.
