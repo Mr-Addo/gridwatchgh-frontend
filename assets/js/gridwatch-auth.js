@@ -197,7 +197,22 @@ export function createAuthStore({ api, storage = globalThis.sessionStorage } = {
     },
     getUser: () => user,
     hasSession: () => Boolean(token),
-    getProfile: (options = {}) => protectedRequest('/profiles/me', options),
+    getProfile: async (options = {}) => {
+      const profile = await protectedRequest('/profiles/me', options);
+      user = profile;
+      notify();
+      return profile;
+    },
+    getAreaSummary: (options = {}) => protectedRequest('/outages/summary', options),
+    createOutageReport: (payload, options = {}) => protectedRequest('/outages', {
+      ...options,
+      method: 'POST',
+      body: payload,
+    }),
+    confirmOutage: (reportId, options = {}) => protectedRequest(`/outages/${reportId}/confirm`, {
+      ...options,
+      method: 'POST',
+    }),
     updateProfile: async (updates) => {
       const profile = await protectedRequest('/profiles/me', { method: 'PATCH', body: updates });
       user = profile;

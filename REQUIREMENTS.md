@@ -11,7 +11,7 @@ Level 300 Computer Science Web Technologies examination project. This is fronten
 | F0-01 | Responsive semantic application shell | Header, main, footer, mobile navigation, index entry point | Implemented; desktop Home/About and mobile About manually verified at 390 × 844 |
 | F0-02 | Consistent navy/amber/slate visual identity | Tokens, system type, spacing and original local SVG assets | Implemented; desktop rendering manually verified; comprehensive visual/accessibility audit pending |
 | F0-03 | Reusable CSS foundations | Typography, navigation, cards, buttons, forms, statuses, tables, alerts, loading, empty states and grids | Implemented; reused by F1 forms and profile states |
-| F0-04 | Modular vanilla ES module architecture | Configuration, API, router, UI, views and initialization modules | Implemented; F1 adds a dedicated authentication module |
+| F0-04 | Modular vanilla ES module architecture | Configuration, API, router, UI, views and initialization modules | Implemented; F1 adds authentication and F2 adds outage helpers while preserving separation |
 | F0-05 | Local and deployed API selection | Loopback → localhost API; GitHub Pages → Render API | Local path manually verified; live GitHub Pages path/deployment pending |
 | F0-06 | Honest public landing and working navigation | Home, About, unknown-route recovery; future features labelled | Implemented; desktop Home/About and keyboard/navigation behavior manually verified |
 | F0-07 | Centralized JSON transport and bearer support | Data/error envelopes, encoded query values, per-request token | Implemented; F1 uses per-request bearer tokens through the same client |
@@ -37,6 +37,19 @@ No credentials, hardcoded JWTs, administrator passwords, databases, backend file
 | F1-07 | Security trade-off documentation | Documents sessionStorage's tab scope and JavaScript/XSS trade-off; no token/password rendering or logging; frontend role UI is not authorization | Implemented; documented in README and AI log |
 | F1-08 | F1 tests and checks | Mocked API/state/validation/error coverage added without dependencies | Student reports all 38 frontend automated tests passed with zero failed, skipped or cancelled; static checks passed across 13 JavaScript modules; `git diff --check` passed |
 
+## F2 power reporting, community confirmations and area summaries
+
+| ID | Requirement | Implementation | Verification status |
+| --- | --- | --- | --- |
+| F2-01 | Public power updates feed | `GET /api/outages` renders location, canonical status, reporter, server timestamp, notes, duration, confirmation count and verification status using text-only DOM helpers | Implemented; student verified the displayed feed fields and pending verification; automated/static checks also passed |
+| F2-02 | Feed filters and pagination | City, neighbourhood, status and recency controls map to contracted query parameters; server pagination controls and reset are implemented | Implemented; student verified matching/non-matching filters and empty results; automated/static checks also passed |
+| F2-03 | Protected report submission | `POST /api/outages` sends only city, neighbourhood, status, optional non-negative duration and optional notes; client validation accepts zero and requires duration or notes | Implemented; student verified profile-location prefilling and successful submission; payload/zero-duration/notes-only automated coverage passed |
+| F2-04 | Community confirmations | Authenticated same-area, recent, non-self reports expose confirmation actions; backend remains authoritative; server confirmation totals replace the displayed count; duplicate `409` is readable | Implemented; student verified self-confirmation unavailability, eligible 0→1 confirmation, refresh persistence and duplicate rejection with count remaining 1; administrator verification remained pending |
+| F2-05 | Protected My Area summary | `GET /api/outages/summary` renders server-returned 24-hour area, latest status/timestamp, counts and recent reports; incomplete/empty states do not invent data | Implemented; student verified correct 24-hour counts and latest reported status; automated/static checks passed |
+| F2-06 | Routing, navigation and responsive actions | Added public Updates plus protected Report and My Area routes, compatibility aliases, navigation and Home actions while preserving F0/F1 routes | Implemented; student verified guest feed access, sign-in requirement, protected redirects and Safari mobile visuals for all three F2 pages at 390 × 844 |
+| F2-07 | Loading, errors, stale requests and safe rendering | Uses abortable requests, request sequencing, duplicate-submit guards, expired-session redirects, text-only untrusted rendering and explicit empty/error states | Implemented; automated/static checks passed; comprehensive accessibility and untested edge cases remain outstanding |
+| F2-08 | F2 tests and documentation | Added focused outage tests and updated README, requirements and AI accountability records | Implemented; student reports full Node suite **42 passed, 0 failed/skipped/cancelled**, static checks passed across **15 JavaScript modules**, and unstaged `git diff --check` passed |
+
 ## Conflicts and open questions found before implementation
 
 - Backend guidance requires CommonJS; this frontend explicitly requires ES modules. Apply each rule in its own repository.
@@ -48,8 +61,9 @@ No credentials, hardcoded JWTs, administrator passwords, databases, backend file
 ## Deferred frontend examination requirements
 
 - [x] ACC-01–ACC-05: registration, login and location/backup/profile editing implemented in F1; live integration and student acceptance remain pending.
-- [ ] OUT-01–OUT-06: reports, canonical status/duration/notes/timestamps and feed filters.
-- [ ] COM-01–COM-05: same-area confirmations, safety guides, filtering, bookmarks and area summary.
+- [x] OUT-01–OUT-06: report submission, canonical status/duration/notes/timestamps, public feed filters and pagination integrated on the frontend; student verification recorded for the listed F2 flows.
+- [x] COM-01 and COM-05: same-area confirmations and profile-scoped 24-hour area summary integrated on the frontend; student verification recorded for the listed F2 flows.
+- [ ] COM-02–COM-04: safety guides, filtering and bookmarks remain future frontend phases.
 - [ ] ADM-01–ADM-08: authorized moderation, official advisories and real metrics.
 - [ ] TECH-05: full HTML/CSS/vanilla JS frontend integration across all examination phases; F0 and F1 slices implemented.
 - [ ] TECH-08: GitHub Pages deployment and browser evidence.
@@ -62,6 +76,8 @@ The student supplied evidence for the deployed backend (92 tests, zero audit vul
 - [x] Agent executes focused frontend automated tests and consistency checks, records the results; student review remains required.
 - [x] Student completes the recorded F1 registration, authentication, profile, session, navigation and desktop/mobile rendering checks; the completed subset and limitations are recorded below.
 - [ ] Student completes comprehensive viewport, screen-reader, zoom and reduced-motion auditing.
+- [x] Student records targeted F2 verification for submission, feed/filter behavior, confirmations, My Area, guest/protected routing and Safari mobile rendering at 390 × 844.
+- [ ] Student verifies remaining edge cases, including the known confirmation-button reappearance after refresh, beyond the documented duplicate-response behavior.
 - [ ] Student verifies safe request cancellation.
 - [ ] Student deploys and verifies GitHub Pages assets, hash refresh and Render CORS.
 - [ ] Student reviews AI-generated code and writes their own examination reflection.

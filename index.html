@@ -25,10 +25,13 @@
       <nav id="primary-navigation" aria-label="Primary navigation">
         <ul class="nav-list">
           <li><a href="#/">Home</a></li>
+          <li><a href="#/updates">Power updates</a></li>
           <li><a href="#/about">About the project <span aria-hidden="true">↗</span></a></li>
           <li data-guest-nav><a href="#/register">Register</a></li>
           <li data-guest-nav><a href="#/login">Login</a></li>
           <li data-auth-nav hidden><a href="#/profile">Profile</a></li>
+          <li data-auth-nav hidden><a href="#/report">Report update</a></li>
+          <li data-auth-nav hidden><a href="#/my-area">My area</a></li>
           <li data-auth-nav hidden><button class="nav-button" type="button" data-logout>Logout</button></li>
         </ul>
       </nav>
@@ -65,8 +68,11 @@
           <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span> Made for communities in Ghana</p>
           <h1 id="home-title" tabindex="-1">Local updates.<br>A clearer picture<br>of <span>your power.</span></h1>
           <p class="hero-description">A community approach to understanding electricity outages, sharing local updates, and making safer backup power decisions.</p>
-          <a class="button button--primary" href="#/about">Discover the project <span aria-hidden="true">↗</span></a>
-          <p class="hero-note">Foundation preview · Community features are on the way.</p>
+          <div class="button-row">
+            <a class="button button--primary" href="#/updates">View power updates <span aria-hidden="true">↗</span></a>
+            <a class="button button--secondary button--on-dark" href="#/report">Report an update <span aria-hidden="true">↗</span></a>
+          </div>
+          <p class="hero-note">Community reports are time-stamped and remain subject to verification.</p>
         </div>
         <figure class="neighbourhood-figure">
           <div class="figure-heading"><span class="eyebrow">Connected by community</span><span class="figure-symbol" aria-hidden="true">+</span></div>
@@ -87,19 +93,19 @@
           <span class="feature-number" aria-hidden="true">01 /</span>
           <h3>Know what’s happening</h3>
           <p>Find community power updates by city and neighbourhood, with clear statuses and timestamps.</p>
-          <span class="feature-label">Planned · Local power feed</span>
+          <a class="feature-label feature-link" href="#/updates">Open the power updates feed <span aria-hidden="true">↗</span></a>
         </article>
         <article class="card feature-card">
           <span class="feature-number" aria-hidden="true">02 /</span>
           <h3>Add your perspective</h3>
           <p>Share a power update and confirm eligible recent reports from people in your area.</p>
-          <span class="feature-label">Planned · Reports &amp; confirmations</span>
+          <a class="feature-label feature-link" href="#/report">Report or confirm an update <span aria-hidden="true">↗</span></a>
         </article>
         <article class="card feature-card">
           <span class="feature-number" aria-hidden="true">03 /</span>
           <h3>Prepare with confidence</h3>
           <p>Explore safety guidance, energy-saving ideas and advice on using backup power responsibly.</p>
-          <span class="feature-label">Planned · Tips &amp; bookmarks</span>
+          <a class="feature-label feature-link" href="#/my-area">View your area summary <span aria-hidden="true">↗</span></a>
         </article>
       </div>
     </section>
@@ -280,6 +286,125 @@
           </div>
         </form>
       </div>
+    </section>
+  </template>
+
+  <template id="updates-template">
+    <section class="container section reports-page" aria-labelledby="updates-title">
+      <div class="page-intro">
+        <p class="eyebrow">Public community feed</p>
+        <h1 id="updates-title" tabindex="-1">Power updates near you.</h1>
+        <p class="lead">Read recent community reports with their server timestamps, notes and confirmation context. These updates are not provider notices.</p>
+      </div>
+      <div class="reports-layout">
+        <form class="card filter-card" data-outage-filters novalidate aria-labelledby="filter-title">
+          <p class="eyebrow">Find a report</p>
+          <h2 id="filter-title">Filter the feed.</h2>
+          <div class="form-field">
+            <label for="outage-filter-city">City</label>
+            <input class="form-control" id="outage-filter-city" name="city" type="text" maxlength="120" autocomplete="address-level2" aria-describedby="outage-filter-city-help">
+            <span class="form-help" id="outage-filter-city-help">Matches the report area.</span>
+          </div>
+          <div class="form-field">
+            <label for="outage-filter-neighborhood">Neighbourhood</label>
+            <input class="form-control" id="outage-filter-neighborhood" name="neighborhood" type="text" maxlength="120" autocomplete="address-level3">
+          </div>
+          <div class="form-field">
+            <label for="outage-filter-status">Status</label>
+            <select class="form-control" id="outage-filter-status" name="status">
+              <option value="">All statuses</option>
+              <option value="POWER_ON">Power available</option>
+              <option value="OUTAGE">Power outage</option>
+              <option value="LOW_VOLTAGE">Low voltage / unstable</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="outage-filter-recency">Recency</label>
+            <select class="form-control" id="outage-filter-recency" name="recency">
+              <option value="24">Last 24 hours</option>
+              <option value="168">Last 7 days</option>
+              <option value="all">Any time</option>
+            </select>
+          </div>
+          <div class="form-actions">
+            <button class="button button--primary" type="submit">Apply filters</button>
+            <button class="button button--secondary" type="reset">Reset</button>
+          </div>
+        </form>
+        <section class="feed-panel" aria-labelledby="feed-title">
+          <div class="feed-heading">
+            <div><p class="eyebrow">Newest first</p><h2 id="feed-title">Community reports</h2></div>
+            <span class="feed-count" data-feed-count></span>
+          </div>
+          <div class="alert alert--info form-message" data-feed-message role="status" aria-live="polite" aria-atomic="true"></div>
+          <div class="report-list" data-outage-feed></div>
+          <nav class="pagination" data-feed-pagination aria-label="Power update pages" hidden>
+            <button class="button button--secondary" type="button" data-feed-previous>Previous</button>
+            <span data-feed-page aria-live="polite"></span>
+            <button class="button button--secondary" type="button" data-feed-next>Next</button>
+          </nav>
+        </section>
+      </div>
+    </section>
+  </template>
+
+  <template id="report-template">
+    <section class="container section auth-page report-page" aria-labelledby="report-title">
+      <div class="auth-intro">
+        <p class="eyebrow">Share what you know</p>
+        <h1 id="report-title" tabindex="-1">Report a power update.</h1>
+        <p class="lead">Tell your community what power is like in your area. The service supplies the timestamp and starts each report as pending verification.</p>
+      </div>
+      <form class="card form-card" data-outage-report-form novalidate>
+        <div class="alert alert--info form-message" data-form-message role="status" aria-live="polite" aria-atomic="true"><span data-report-loading>Loading your profile location…</span></div>
+        <p class="form-intro">City and neighbourhood are prefilled from your profile. You can update them here for this report; the server still decides whether the submission is valid.</p>
+        <div class="form-field">
+          <label for="report-city">City</label>
+          <input class="form-control" id="report-city" name="city" type="text" maxlength="120" autocomplete="address-level2" required aria-describedby="report-city-error">
+          <span class="form-error" id="report-city-error"></span>
+        </div>
+        <div class="form-field">
+          <label for="report-neighborhood">Neighbourhood</label>
+          <input class="form-control" id="report-neighborhood" name="neighborhood" type="text" maxlength="120" autocomplete="address-level3" required aria-describedby="report-neighborhood-error">
+          <span class="form-error" id="report-neighborhood-error"></span>
+        </div>
+        <div class="form-field">
+          <label for="report-status">Current status</label>
+          <select class="form-control" id="report-status" name="status" required aria-describedby="report-status-error">
+            <option value="">Choose a status</option>
+            <option value="POWER_ON">Power available</option>
+            <option value="OUTAGE">Power outage</option>
+            <option value="LOW_VOLTAGE">Low voltage / unstable</option>
+          </select>
+          <span class="form-error" id="report-status-error"></span>
+        </div>
+        <div class="form-field">
+          <label for="report-duration">Estimated duration in minutes <span class="form-optional">(optional)</span></label>
+          <input class="form-control" id="report-duration" name="estimatedDurationMinutes" type="number" min="0" max="2147483647" step="1" inputmode="numeric" aria-describedby="report-duration-help report-duration-error">
+          <span class="form-help" id="report-duration-help">Zero is valid. Provide this or notes, or both.</span>
+          <span class="form-error" id="report-duration-error"></span>
+        </div>
+        <div class="form-field">
+          <label for="report-notes">Notes <span class="form-optional">(optional)</span></label>
+          <textarea class="form-control" id="report-notes" name="notes" maxlength="5000" aria-describedby="report-notes-help report-notes-error"></textarea>
+          <span class="form-help" id="report-notes-help">Do not include passwords or private information.</span>
+          <span class="form-error" id="report-notes-error"></span>
+        </div>
+        <button class="button button--primary form-submit" type="submit">Submit power update <span aria-hidden="true">↗</span></button>
+        <p class="form-footnote">The service creates the report timestamp, confirmation count and verification status.</p>
+      </form>
+    </section>
+  </template>
+
+  <template id="summary-template">
+    <section class="container section summary-page" aria-labelledby="summary-title">
+      <div class="page-intro">
+        <p class="eyebrow">Protected area view</p>
+        <h1 id="summary-title" tabindex="-1">Your area summary.</h1>
+        <p class="lead">A server-derived view of reports in your profile area from the previous 24 hours.</p>
+      </div>
+      <div class="alert alert--info form-message" data-summary-message role="status" aria-live="polite" aria-atomic="true"></div>
+      <div class="summary-content" data-summary-content></div>
     </section>
   </template>
 
