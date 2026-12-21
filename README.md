@@ -2,7 +2,7 @@
 
 Community electricity outage reporting, monitoring and safety advisory application for Ghana. A Level 300 Computer Science Web Technologies examination project.
 
-**Current phase: F4 — Administration.** F0's landing page, F1 account/profile functionality, F2 power-reporting functionality and F3 safety tips/bookmarks remain available. F4 adds admin-only dashboards, report moderation, official advisory management and server-derived metrics. Student local-backend verification was supplied for 21 December 2026; comprehensive accessibility, additional edge cases and deployed-origin acceptance remain pending.
+**Current phase: F5 — Styling, accessibility and final polish.** F0's landing page, F1 account/profile functionality, F2 power-reporting functionality, F3 safety tips/bookmarks and F4 administration remain available. F5 refines the independently branded visual system, grouped navigation, responsive layouts, category presentation and accessibility foundations without changing the API contract. Comprehensive accessibility, additional edge cases and deployed-origin acceptance remain pending.
 
 - Frontend repository: <https://github.com/Mr-Addo/gridwatchgh-frontend>
 - Backend repository: <https://github.com/Mr-Addo/gridwatchgh-backend>
@@ -52,7 +52,7 @@ The supported routes are `#/` (home), `#/about`, `#/register`, `#/login`, `#/pro
 
 ### Design system and accessibility
 
-- Deep navy `#0F172A`, amber `#F59E0B`, light slate `#F8FAFC`; local system fonts and an original SVG neighbourhood illustration avoid external requests.
+- The F5 palette uses royal indigo `#303087`, deep navy `#1E1B4B`, golden yellow `#FACC15`, white `#FFFFFF`, off-white `#F8FAFC`, slate grey `#475569`, success `#166534`, danger `#B91C1C` and warning `#B45309`. Local system fonts and an original SVG neighbourhood illustration avoid external requests. The lightning-bolt mark and GridWatch GH layout remain independently branded; no ECG logo, layout or affiliation is implied.
 - Amber is used with navy text. Status text uses darker green/red/amber on pale backgrounds, with an explicit label as well as color. The canonical values remain `POWER_ON`, `OUTAGE`, `LOW_VOLTAGE`.
 - Reusable component classes live in the component stylesheet. F1 forms pair every control ID with `label[for]`, associate help/error text via `aria-describedby`, and set `aria-invalid` after validation.
 - Future tables must use a caption, column/row header `scope`, and a labelled `.table-scroll` wrapper with `tabindex="0"` when horizontal scrolling is needed. These patterns still need browser verification when actual forms/tables are introduced.
@@ -60,6 +60,8 @@ The supported routes are `#/` (home), `#/about`, `#/register`, `#/login`, `#/pro
 - Connection results update an existing polite live region. Pending checks disable duplicate activation and show loading text. Leaving About aborts a pending request and prevents stale UI updates.
 - Tip cards render published server content as text nodes, show the server-owned `isOfficial` value without inference, expose labelled bookmark controls, and use explicit loading, success, error and empty states.
 - Admin cards render report and advisory values as text nodes, preserve the separate community-confirmation and verification states, expose explicit removal confirmation, and provide loading, empty, error and stale-response handling.
+- F5 groups navigation into Explore, Community and Administration; keeps the wordmark together; switches to an accessible menu before desktop navigation becomes crowded; and keeps existing hash destinations, active-link states, guards and role visibility.
+- F5 presents supported tip categories as readable labels such as “Outage planning” and “Backup power” while preserving the exact server category value in filter and advisory payloads. The administrator category input uses common suggestions without rejecting other non-empty backend-valid values. Server-returned area strings are display-normalized only where presented; matching semantics and stored data are unchanged.
 
 ### API dependency and client behavior
 
@@ -222,6 +224,62 @@ This evidence was performed by the student against the local backend and is sepa
 - Planned ECG-inspired colour palette, while preserving independent GridWatch branding, accessibility and existing functionality.
 - Previously recorded F2/F3 polish items remain in their phase records, including the F2 confirmation-button reappearance after refresh and the F3 category/title-badge presentation notes.
 - Comprehensive accessibility and standards audits, multi-page pagination, live API error paths and deployed GitHub Pages verification remain outstanding. No independent Codex browser/live-backend verification is claimed.
+
+### Final F5 visual and content refinement — 2026-12-21
+
+- Updated stale public-facing copy on Home, About the Project and Profile so implemented F0–F4 capabilities are described in the present tense while retaining the academic disclaimer and genuine live-provider limitation.
+- Changed the Home feature section to a balanced `grid--two` layout: two columns on desktop and one column below 48rem, while preserving all four cards, content and links.
+- Standardized native select controls to the existing 48px form-control rhythm with consistent padding and line-height. Native appearance and keyboard interaction remain unchanged.
+- Preserved the accepted F5 palette, independent lightning-bolt branding and grouped navigation; no API, authentication, authorization or business logic changed.
+- Verification: `env OPENSSL_CONF=/dev/null node --test` passed all 54 tests when rerun with loopback access, and `env OPENSSL_CONF=/dev/null node scripts/gridwatch-check.mjs` passed across 19 JavaScript modules. Remaining manual browser/Safari limitations are recorded in [AI_LOG.md](./AI_LOG.md).
+
+### Student-supplied Phase F5 local verification — 21 December 2026
+
+I completed the local F5 verification against the frontend and local backend. This evidence is separate from Codex's implementation and automated checks.
+
+- I verified the navy and golden-yellow visual identity, the balanced desktop 2 × 2 homepage feature grid, the mobile single-column layout, updated Home/About/Profile content, consistent native select sizing in Safari, grouped navigation, visible keyboard focus and mobile layouts at **390 × 844**.
+- I confirmed public pages, backend connectivity, authentication, session persistence, safety-tip filtering and bookmarks. I also confirmed basic keyboard navigation and dropdown interaction.
+- As Kwame in Accra, East Legon, I submitted a simulated outage report. I verified report filtering, prevention of self-confirmation and duplicate confirmation, and persistence of the community confirmation.
+- The area summary returned **1 report, 1 outage, 0 power-available reports and 0 low-voltage reports**, with **1 community confirmation** and pending administrator verification.
+- I verified administrator dashboard metrics, report verification, soft removal and retained moderation history; advisory category filtering, publication and unpublication; and all three administrator routes under administrator, community-user and logged-out sessions.
+- I restored the local public feed to **0 reports** and public safety tips to **10 published items**.
+- I ran the full frontend suite: **54/54 tests passed**. The earlier sandbox loopback restriction blocked the preview test before assertions; the approved rerun with loopback access resolved that environment limitation. Static consistency checks passed across **19 JavaScript modules**.
+
+These results mark F5-01 through F5-04, F5-06, F5-07 and F5-08 as locally verified. F5-05 is verified for the observed basic keyboard/focus and responsive accessibility behaviors, but this does not establish comprehensive WCAG or screen-reader compliance.
+
+Known limitations remain: the confirmation action can reappear after refresh because the public feed does not expose user-scoped confirmation state; comprehensive WCAG and screen-reader testing, broader browser and zoom testing, live API edge cases, pagination testing and GitHub Pages deployment remain unverified. No production integration or comprehensive accessibility compliance is claimed.
+
+## Recorded Phase F5 implementation and verification — 2026-12-21
+
+### Implementation report
+
+- Updated [gridwatch-tokens.css](./assets/css/gridwatch-tokens.css), [gridwatch-base.css](./assets/css/gridwatch-base.css), [gridwatch-components.css](./assets/css/gridwatch-components.css) and [gridwatch-layout.css](./assets/css/gridwatch-layout.css) with the requested indigo/navy/yellow design tokens, semantic status colors, dark-surface tokens, consistent control states, clearer focus treatment, card wrapping, metric spacing, form/action sizing and reduced-motion-compatible behavior.
+- Updated [index.html](./index.html), [gridwatch-app.js](./assets/js/gridwatch-app.js) and [gridwatch-mark.svg](./assets/images/gridwatch-mark.svg) for grouped Explore/Community/Administration navigation, a non-wrapping wordmark, a wider crowding breakpoint, common category suggestions and the independent lightning-bolt palette.
+- Added [categoryLabel](./assets/js/gridwatch-ui.js:24) and used it in [gridwatch-views.js](./assets/js/gridwatch-views.js:318) for public and administrator advisory cards. This changes presentation only; API query and write normalization remains unchanged.
+- Added a focused category-label regression test in [gridwatch-foundation.test.js](./tests/gridwatch-foundation.test.js).
+
+### Agent-executed checks
+
+- `env OPENSSL_CONF=/dev/null node --test`: **54 tests**, **53 passed**, **1 blocked before assertions**. The existing preview test could not bind its temporary loopback server in the managed sandbox (`listen EPERM: operation not permitted 127.0.0.1`). The full suite is therefore not claimed as passing.
+- `env OPENSSL_CONF=/dev/null node scripts/gridwatch-check.mjs`: passed across **19 JavaScript modules**; relative imports/assets, navigation, unique IDs, ARIA references, CSS tokens/braces, safe-rendering sinks, whitespace, focus and reduced-motion checks passed.
+- Editor diagnostics: no errors found in the changed HTML/JavaScript files.
+- Token contrast arithmetic: the existing automated token pairs passed. Additional calculated pairs were checked for navy on golden yellow (**10.44:1**), white on navy (**15.99:1**), white on indigo (**11.06:1**), indigo on its pale info surface (**9.89:1**), muted on white (**7.58:1**) and semantic status colors on their pale surfaces (success **6.81:1**, danger **5.91:1**, warning **4.84:1**). These lightweight calculations do not replace browser and assistive-technology review.
+- Browser smoke check: the existing local preview server rendered Home/About; grouped mobile navigation expanded and closed; route-change heading focus was observed; and `document.documentElement.scrollWidth` matched the viewport at **320, 390, 768, 1024 and 1440px**. This was not a live-backend, screen-reader or standards-validator audit.
+- No backend files, API contract, database, credentials, deployment, commit, push or merge were changed. No live backend account, GitHub Pages origin, screen-reader or comprehensive standards check was performed by Codex.
+
+### Remaining limitations
+
+- The public outage feed still does not expose a user’s prior confirmation state. After refresh, the confirmation action can reappear; only the authoritative duplicate `409` response confirms that the current request was already recorded. The UI does not infer persistent per-user state from report counts.
+- Comprehensive WCAG/standards auditing, screen-reader testing, zoom/reflow testing, live `401`/`403`/`409` and network-path checks, multi-page pagination, deployed GitHub Pages/API/CORS checks and the preview server test remain for student/browser verification.
+
+### Student manual verification checklist
+
+1. Run `node --test`, `node scripts/gridwatch-check.mjs` and `git diff --check` locally with the available Git developer tools; record the real output separately from this agent run.
+2. At approximately **320, 390, 768, 1024 and 1440 CSS px**, inspect Home, About, Profile, Updates, Report, My area, Tips, Saved Tips, Dashboard, Moderation and Advisory Management for clipping, overlap, horizontal scrolling and readable hierarchy.
+3. Confirm guest, community and administrator navigation group visibility; active links; direct-hash route guards; keyboard menu operation; Escape focus return; and preserved destinations at both expanded and collapsed navigation widths.
+4. Check keyboard-only focus, heading order, labels/descriptions, invalid states, live status text, touch targets, 200% zoom, 400% reflow and reduced-motion behavior with a screen reader where available.
+5. Confirm category cards show readable labels, while Network inspection shows exact backend category values and otherwise valid custom categories remain accepted. Confirm lowercase area presentation does not change filter matching.
+6. With a dedicated local account and administrator account, repeat the existing F1–F4 acceptance flows, including public routes, authentication, profile, reports, confirmations, summaries, tips, bookmarks, metrics, moderation, advisory management and role protection. Verify duplicate confirmations rely on the server response and do not claim inferred state.
 
 ## Exact student manual verification
 

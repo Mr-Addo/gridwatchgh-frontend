@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="GridWatch GH is a community electricity outage reporting, monitoring and safety advisory project for Ghana.">
-  <meta name="theme-color" content="#0F172A">
+  <meta name="theme-color" content="#1E1B4B">
   <title>Community power awareness | GridWatch GH</title>
   <link rel="icon" type="image/svg+xml" href="./assets/images/gridwatch-mark.svg">
   <link rel="stylesheet" href="./assets/css/gridwatch-tokens.css">
@@ -24,20 +24,35 @@
       <button id="menu-toggle" class="button button--secondary menu-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation" hidden>Menu</button>
       <nav id="primary-navigation" aria-label="Primary navigation">
         <ul class="nav-list">
-          <li><a href="#/">Home</a></li>
-          <li><a href="#/updates">Power updates</a></li>
-          <li><a href="#/tips">Safety tips</a></li>
-          <li><a href="#/about">About the project <span aria-hidden="true">↗</span></a></li>
-          <li data-guest-nav><a href="#/register">Register</a></li>
-          <li data-guest-nav><a href="#/login">Login</a></li>
-          <li data-auth-nav hidden><a href="#/profile">Profile</a></li>
-          <li data-auth-nav hidden><a href="#/report">Report update</a></li>
-          <li data-auth-nav hidden><a href="#/my-area">My area</a></li>
-          <li data-auth-nav hidden><a href="#/saved">Saved tips</a></li>
-          <li data-admin-nav hidden><a href="#/admin">Admin dashboard</a></li>
-          <li data-admin-nav hidden><a href="#/admin/outages">Moderate reports</a></li>
-          <li data-admin-nav hidden><a href="#/admin/tips">Manage advisories</a></li>
-          <li data-auth-nav hidden><button class="nav-button" type="button" data-logout>Logout</button></li>
+          <li class="nav-group">
+            <span class="nav-group-label">Explore</span>
+            <ul class="nav-group-list">
+              <li><a href="#/">Home</a></li>
+              <li><a href="#/updates">Power updates</a></li>
+              <li><a href="#/tips">Safety tips</a></li>
+              <li><a href="#/about">About the project <span aria-hidden="true">↗</span></a></li>
+            </ul>
+          </li>
+          <li class="nav-group" data-account-nav>
+            <span class="nav-group-label">Community</span>
+            <ul class="nav-group-list">
+              <li data-guest-nav><a href="#/register">Register</a></li>
+              <li data-guest-nav><a href="#/login">Login</a></li>
+              <li data-auth-nav hidden><a href="#/profile">Profile</a></li>
+              <li data-auth-nav hidden><a href="#/report">Report update</a></li>
+              <li data-auth-nav hidden><a href="#/my-area">My area</a></li>
+              <li data-auth-nav hidden><a href="#/saved">Saved tips</a></li>
+              <li data-auth-nav hidden><button class="nav-button" type="button" data-logout>Logout</button></li>
+            </ul>
+          </li>
+          <li class="nav-group nav-group--admin" data-admin-group hidden>
+            <span class="nav-group-label">Administration</span>
+            <ul class="nav-group-list">
+              <li data-admin-nav hidden><a href="#/admin">Dashboard</a></li>
+              <li data-admin-nav hidden><a href="#/admin/outages">Moderate reports</a></li>
+              <li data-admin-nav hidden><a href="#/admin/tips">Manage advisories</a></li>
+            </ul>
+          </li>
         </ul>
       </nav>
     </div>
@@ -91,9 +106,9 @@
     <section class="section container" aria-labelledby="purpose-title">
       <div class="section-heading">
         <div><p class="eyebrow">The idea behind GridWatch</p><h2 id="purpose-title">Your neighbourhood.<br>A shared understanding.</h2></div>
-        <p>Designed to bring community reports and practical safety information together. These features will arrive in the next phases.</p>
+        <p>Designed to bring community reports, area summaries and practical safety information together in one place.</p>
       </div>
-      <div class="grid grid--three">
+      <div class="grid grid--two">
         <article class="card feature-card">
           <span class="feature-number" aria-hidden="true">01 /</span>
           <h3>Know what’s happening</h3>
@@ -122,7 +137,7 @@
     </section>
 
     <section class="container status-section" aria-labelledby="status-title">
-      <div><p class="eyebrow">A common language</p><h2 id="status-title">Three clear power statuses.</h2><p>A guide to the labels the project will use. These are definitions, not current conditions.</p></div>
+      <div><p class="eyebrow">A common language</p><h2 id="status-title">Three clear power statuses.</h2><p>A guide to the labels used across the project. These are definitions, not current conditions.</p></div>
       <ul class="status-guide">
         <li><span data-power-status="POWER_ON">Power available</span><p>Electricity is available at the reported location.</p></li>
         <li><span data-power-status="OUTAGE">Power outage</span><p>The reported location has no electricity supply.</p></li>
@@ -144,20 +159,20 @@
     </section>
     <div class="container about-grid">
       <section class="card" aria-labelledby="how-title">
-        <p class="eyebrow">How it is intended to work</p>
+        <p class="eyebrow">How GridWatch works</p>
         <h2 id="how-title">Local knowledge, shared responsibly.</h2>
         <ol class="steps">
-          <li><h3>Set your area</h3><p>A profile will connect your account to a city, neighbourhood and preferred backup power setup.</p></li>
-          <li><h3>Share and find updates</h3><p>Reports will describe power availability, outages or unstable supply, with notes or an estimated duration and a server timestamp.</p></li>
-          <li><h3>Build a clearer picture</h3><p>Eligible neighbours will be able to confirm recent reports. Administrator verification will remain separate from community confirmations.</p></li>
-          <li><h3>Keep useful guidance close</h3><p>Published safety tips and official advisories will be searchable, with bookmarks for signed-in users.</p></li>
+          <li><h3>Set your area</h3><p>Your profile connects your account to a city, neighbourhood and preferred backup power setup.</p></li>
+          <li><h3>Share and find updates</h3><p>Reports describe power availability, outages or unstable supply, with notes or an estimated duration and a server timestamp.</p></li>
+          <li><h3>Build a clearer picture</h3><p>Eligible neighbours can confirm recent reports. Administrator verification remains separate from community confirmations.</p></li>
+          <li><h3>Keep useful guidance close</h3><p>Published safety tips and official advisories are searchable, with bookmarks for signed-in users.</p></li>
         </ol>
       </section>
       <div class="stack">
         <section class="card phase-card" aria-labelledby="phase-title">
-          <p class="eyebrow">Current release</p><h2 id="phase-title">The foundation is here.</h2>
-          <p>This release brings together public power updates, safety guidance and server-backed bookmarks alongside account profiles and area summaries.</p>
-          <p class="phase-caption">F3 · Safety tips and bookmarks</p>
+          <p class="eyebrow">Current release</p><h2 id="phase-title">Community tools are here.</h2>
+          <p>This release brings together public power updates, safety guidance, server-backed bookmarks, account profiles, area summaries and administrator tools.</p>
+          <p class="phase-caption">F0–F4 · Community reporting, safety and administration</p>
         </section>
         <section class="card connection-card" aria-labelledby="connection-title">
           <p class="eyebrow">Service connection</p><h2 id="connection-title">Check the connection.</h2>
@@ -167,7 +182,7 @@
         </section>
       </div>
     </div>
-    <aside class="container community-note" aria-labelledby="about-note-title"><span class="note-icon" aria-hidden="true">i</span><div><h2 id="about-note-title">An academic community project</h2><p>This project does not replace electricity provider notices or emergency assistance. No live power conditions are displayed in this foundation preview.</p></div></aside>
+    <aside class="container community-note" aria-labelledby="about-note-title"><span class="note-icon" aria-hidden="true">i</span><div><h2 id="about-note-title">An academic community project</h2><p>This project does not replace electricity provider notices or emergency assistance. It does not display live provider power conditions.</p></div></aside>
   </template>
 
   <template id="register-template">
@@ -256,7 +271,7 @@
       <div class="page-intro">
         <p class="eyebrow">Your account</p>
         <h1 id="profile-title" tabindex="-1">Your profile.</h1>
-        <p class="lead">Keep your location and backup power preferences ready for future community features.</p>
+        <p class="lead">Keep your location and backup power preferences up to date for community reports and your area summary.</p>
       </div>
       <div class="profile-grid">
         <section class="card profile-summary" aria-labelledby="profile-summary-title">
@@ -559,7 +574,7 @@
             <p class="eyebrow">New advisory</p><h2 id="admin-tip-create-title">Write guidance.</h2>
             <div class="alert alert--info form-message" data-admin-tip-create-message role="status" aria-live="polite" aria-atomic="true" hidden></div>
             <div class="form-field"><label for="admin-tip-create-title-field">Title</label><input class="form-control" id="admin-tip-create-title-field" name="title" type="text" maxlength="200" required aria-describedby="admin-tip-create-title-error"><span class="form-error" id="admin-tip-create-title-error"></span></div>
-            <div class="form-field"><label for="admin-tip-create-category">Category</label><input class="form-control" id="admin-tip-create-category" name="category" type="text" maxlength="50" required aria-describedby="admin-tip-create-category-error"><span class="form-error" id="admin-tip-create-category-error"></span></div>
+            <div class="form-field"><label for="admin-tip-create-category">Category</label><input class="form-control" id="admin-tip-create-category" name="category" type="text" list="gridwatch-tip-categories" maxlength="50" required aria-describedby="admin-tip-create-category-help admin-tip-create-category-error"><span class="form-help" id="admin-tip-create-category-help">Use a supported label such as Safety, Energy saving, Backup power, Battery care or Outage planning. Other non-empty server-supported categories remain allowed.</span><span class="form-error" id="admin-tip-create-category-error"></span></div>
             <div class="form-field"><label for="admin-tip-create-content">Content</label><textarea class="form-control" id="admin-tip-create-content" name="content" maxlength="10000" required aria-describedby="admin-tip-create-content-error"></textarea><span class="form-error" id="admin-tip-create-content-error"></span></div>
             <div class="form-field form-check"><input id="admin-tip-create-published" name="isPublished" type="checkbox"><label for="admin-tip-create-published">Publish immediately</label></div>
             <button class="button button--primary form-submit" type="submit">Create advisory</button>
@@ -567,7 +582,7 @@
           </form>
           <form class="card filter-card" data-admin-tip-filters novalidate aria-labelledby="admin-tip-filter-title">
             <p class="eyebrow">Advisory filters</p><h2 id="admin-tip-filter-title">Find tips.</h2>
-            <div class="form-field"><label for="admin-tip-filter-category">Category</label><input class="form-control" id="admin-tip-filter-category" name="category" type="text" maxlength="50"></div>
+            <div class="form-field"><label for="admin-tip-filter-category">Category</label><input class="form-control" id="admin-tip-filter-category" name="category" type="text" list="gridwatch-tip-categories" maxlength="50" aria-describedby="admin-tip-filter-category-help"><span class="form-help" id="admin-tip-filter-category-help">Enter a category value to match the service, or choose a common label.</span></div>
             <div class="form-field"><label for="admin-tip-filter-search">Search title or content</label><input class="form-control" id="admin-tip-filter-search" name="search" type="search" maxlength="200"></div>
             <div class="form-field"><label for="admin-tip-filter-published">Publication</label><select class="form-control" id="admin-tip-filter-published" name="published"><option value="">All publication states</option><option value="true">Published</option><option value="false">Unpublished</option></select></div>
             <div class="form-actions"><button class="button button--primary" type="submit">Apply filters</button><button class="button button--secondary" type="reset">Reset</button></div>
@@ -582,6 +597,14 @@
       </div>
     </section>
   </template>
+
+  <datalist id="gridwatch-tip-categories">
+    <option value="SAFETY">Safety</option>
+    <option value="ENERGY_SAVING">Energy saving</option>
+    <option value="BACKUP_POWER">Backup power</option>
+    <option value="BATTERY_CARE">Battery care</option>
+    <option value="OUTAGE_PLANNING">Outage planning</option>
+  </datalist>
 
   <template id="not-found-template">
     <section class="container section not-found" aria-labelledby="not-found-title">

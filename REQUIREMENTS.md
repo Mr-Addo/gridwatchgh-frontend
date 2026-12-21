@@ -9,7 +9,7 @@ Level 300 Computer Science Web Technologies examination project. This is fronten
 | ID | Requirement | Implementation | Verification status |
 | --- | --- | --- | --- |
 | F0-01 | Responsive semantic application shell | Header, main, footer, mobile navigation, index entry point | Implemented; desktop Home/About and mobile About manually verified at 390 × 844 |
-| F0-02 | Consistent navy/amber/slate visual identity | Tokens, system type, spacing and original local SVG assets | Implemented; desktop rendering manually verified; comprehensive visual/accessibility audit pending |
+| F0-02 | Consistent branded visual identity | F5 tokens use royal indigo/deep navy/golden yellow plus semantic status colors, system type, spacing and original local SVG assets | Implemented; automated contrast pairs pass; comprehensive visual/accessibility audit pending |
 | F0-03 | Reusable CSS foundations | Typography, navigation, cards, buttons, forms, statuses, tables, alerts, loading, empty states and grids | Implemented; reused by F1 forms and profile states |
 | F0-04 | Modular vanilla ES module architecture | Configuration, API, router, UI, views and initialization modules | Implemented; F1 adds authentication and F2 adds outage helpers while preserving separation |
 | F0-05 | Local and deployed API selection | Loopback → localhost API; GitHub Pages → Render API | Local path manually verified; live GitHub Pages path/deployment pending |
@@ -93,6 +93,19 @@ Outstanding checks are comprehensive accessibility/standards auditing, multi-pag
 | ADM-07 | Authorization and failure handling | Admin methods reuse bearer auth; `401` clears session and redirects to Login, `403` renders safe permission feedback, network/invalid/empty/loading states are explicit and stale list responses are ignored | Implemented; student verified role-based route outcomes; live forced `401`/`403`, network and stale-response browser checks remain pending |
 | ADM-08 | F4 tests and documentation | Added [gridwatch-admin.js](./assets/js/gridwatch-admin.js), [gridwatch-admin.test.js](./tests/gridwatch-admin.test.js), admin templates/styles/routes and updated project records | Implemented; student reports **53 tests passed**, static checks across **19 JavaScript modules**, and `git diff --check` passed; responsive inspection found no blocking issue, while comprehensive audits remain pending |
 
+## F5 styling, accessibility and final polish
+
+| ID | Requirement | Implementation | Verification status |
+| --- | --- | --- | --- |
+| F5-01 | Branded design tokens and contrast | Replaced the prior palette with royal indigo `#303087`, deep navy `#1E1B4B`, golden yellow `#FACC15`, off-white `#F8FAFC`, slate grey `#475569`, and semantic success/danger/warning tokens; updated the independent lightning mark | **Passed locally**: I verified the navy/golden-yellow identity. Automated contrast checks pass; comprehensive assistive-technology review remains pending |
+| F5-02 | Navigation grouping and protection | Grouped Explore, Community and Administration navigation; prevented wordmark wrapping; collapsed navigation before crowded widths; preserved hash routes, active links, authentication guards and role-based presentation | **Passed locally**: I verified grouped navigation, keyboard focus, dropdown interaction, 390 × 844 mobile behavior and all three administrator routes under administrator, community-user and logged-out sessions |
+| F5-03 | Responsive component polish | Improved card title/badge wrapping, dashboard metric spacing, control sizing, status-message spacing, advisory layouts, action stacking and narrow-width reflow for approximately 320–1440 CSS px | **Passed locally for the inspected views**: I verified the desktop 2 × 2 feature grid, mobile single-column layout, Safari select sizing and 390 × 844 layouts; broader browser and zoom testing remains pending |
+| F5-04 | Category and area presentation | Added readable labels for supported categories and a generic safe fallback for other backend-valid category strings; added common administrator suggestions without restricting custom values; presentation changes do not alter stored data or area matching | **Passed locally**: I verified advisory category filtering, area summary values and the reported Accra/East Legon flow; broader payload and matching checks remain pending |
+| F5-05 | Accessibility and usability polish | Preserved semantic landmarks, heading focus, labels, live status text, visible focus, touch-sized controls and reduced-motion behavior; status meaning remains textual as well as visual | **Passed for observed basics**: I verified visible keyboard focus, basic keyboard navigation, dropdown interaction and responsive reflow. This is not comprehensive WCAG or screen-reader compliance evidence |
+| F5-06 | Authoritative feedback boundaries | Retained server-authoritative duplicate confirmation handling and readable `409` feedback without inventing persistent per-user state from counts; documented the refresh limitation | **Passed locally**: I verified self-confirmation prevention, duplicate confirmation handling and persistent community confirmation. The confirmation action may reappear after refresh because user-scoped state is not exposed |
+| F5-07 | Tests, documentation and scope | Added focused category-label coverage and updated README, requirements and AI log with design decisions, actual agent results, limitations and student checklist | **Passed**: all 54 frontend tests passed after the approved loopback rerun, and static checks passed across 19 JavaScript modules |
+| F5-08 | Final visual/content refinement | Updated stale public copy, changed the homepage feature section to a balanced desktop 2 × 2 grid with responsive stacking, and standardized native select sizing without changing behavior | **Passed locally**: I verified the updated Home, About and Profile content, balanced feature layout and Safari-native select sizing |
+
 ## Conflicts and open questions found before implementation
 
 - Backend guidance requires CommonJS; this frontend explicitly requires ES modules. Apply each rule in its own repository.
@@ -108,7 +121,8 @@ Outstanding checks are comprehensive accessibility/standards auditing, multi-pag
 - [x] COM-01 and COM-05: same-area confirmations and profile-scoped 24-hour area summary integrated on the frontend; student verification recorded for the listed F2 flows.
 - [x] COM-02–COM-04: published safety guides, category/search filtering and authenticated bookmarks integrated in F3; targeted local student verification is recorded, while broader browser/API acceptance remains pending.
 - [x] ADM-01–ADM-08: authorized moderation, official advisories and real metrics integrated on the frontend; targeted student local-backend verification is recorded below.
-- [x] TECH-05: full HTML/CSS/vanilla JS frontend integration across F0–F4 slices; comprehensive accessibility and end-to-end acceptance remain pending.
+- [x] F5-01–F5-08: styling, navigation, responsive presentation, category labels, accessibility foundations, authoritative feedback boundaries and documentation locally verified on 21 December 2026; comprehensive browser/standards acceptance remains pending.
+- [x] TECH-05: full HTML/CSS/vanilla JS frontend integration across F0–F5 slices; comprehensive accessibility and end-to-end acceptance remain pending.
 - [ ] TECH-08: GitHub Pages deployment and browser evidence.
 - [ ] End-to-end accessibility, integration and examination acceptance.
 
@@ -123,6 +137,7 @@ The student supplied evidence for the deployed backend (92 tests, zero audit vul
 - [x] Student records targeted F3 verification for public tips, filters, timestamps/official indicators, guest sign-in prompts, bookmark persistence, Saved tips protection and desktop/mobile rendering.
 - [x] Student verifies F4 guest/community/admin route guards, dashboard metrics, moderation filters/actions/history, advisory creation/editing/publication and responsive layouts against the local backend; the supplied evidence is recorded below.
 - [ ] Student completes comprehensive F4 accessibility/standards checks, multi-page pagination and live API error-path checks (`401`/`403`/`409`, network and stale responses).
+- [ ] Student completes the F5 checklist for 320/390/768/1024/1440 widths, grouped navigation, keyboard/screen-reader behavior, zoom/reflow, reduced motion, category payload preservation and duplicate-confirmation limitation.
 - [ ] Student verifies F3 multi-page pagination, duplicate/missing/expired and other browser/API edge outcomes, comprehensive accessibility/standards behavior and deployed GitHub Pages integration.
 - [ ] Student verifies remaining edge cases, including the known confirmation-button reappearance after refresh, beyond the documented duplicate-response behavior.
 - [ ] Student verifies safe request cancellation.

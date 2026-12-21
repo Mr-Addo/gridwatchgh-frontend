@@ -323,3 +323,90 @@ This evidence was performed by the student against the local backend. It is sepa
 - Planned ECG-inspired colour palette, preserving independent GridWatch branding, accessibility and existing functionality.
 - Previously documented F2/F3 polish items remain in their original records, including the F2 confirmation-button reappearance after refresh and the F3 category/title-badge notes.
 - Comprehensive accessibility and standards audits, multi-page pagination, untested live API error paths and deployed GitHub Pages verification remain outstanding. No independent Codex browser/live-backend verification is claimed.
+
+## 2026-12-21 — Phase F5 styling, accessibility and final polish
+
+### Request and scope
+
+The student requested Phase F5 on the frontend branch `feature/f5-gridwatch-polish`, using the documented recovery point `1260fc1` and preserving the verified F0–F4 behavior. Changes were limited to the frontend. The sibling backend [API_CONTRACT.md](../gridwatchgh-backend/API_CONTRACT.md) was consulted read-only for category flexibility, server-owned confirmation state and existing admin behavior. No backend, database, credentials, API contract, deployment, commit, push or merge was changed.
+
+### Implementation decisions
+
+- Replaced the former navy/amber tokens with the independent ECG-inspired direction requested for GridWatch: royal indigo `#303087`, deep navy `#1E1B4B`, golden yellow `#FACC15`, white `#FFFFFF`, off-white `#F8FAFC`, slate grey `#475569`, success `#166534`, danger `#B91C1C` and warning `#B45309`. Added tokenized dark-surface, hover and border states. The lightning-bolt mark uses golden yellow and deep navy; no ECG logo, layout or affiliation was copied.
+- Grouped navigation into Explore, Community and Administration. The administrator group is exposed only for the server-returned admin role, the wordmark is non-wrapping, and the menu breakpoint moves to `70rem` so 1024px administrator navigation does not crowd or wrap. Existing hash links, active-link state, menu `aria-expanded`, Escape handling, guards and role presentation remain unchanged.
+- Improved cards and forms through CSS: title/badge reflow, readable status spacing, dashboard metric grids, control hover/focus states, mobile action stacking, consistent touch-sized controls and reduced-motion compatibility.
+- Added readable `categoryLabel` presentation for `OUTAGE_PLANNING`, `BACKUP_POWER`, `SAFETY`, `ENERGY_SAVING` and `BATTERY_CARE`, with safe humanization for other non-empty categories. Query and write payload code still preserves backend category values and accepts backend-valid custom values. Added category suggestions and guidance to administrator entry without converting the field into a restrictive enum.
+- Added explicit IDs/`for` associations to dynamically generated administrator edit controls. Existing text-only rendering, authorization boundaries, safe error handling and server-owned values remain intact.
+- Kept duplicate-confirmation behavior authoritative: a server `409` remains readable feedback, and no per-user confirmation state is inferred from counts or fabricated after refresh.
+
+### Agent-executed verification
+
+- `env OPENSSL_CONF=/dev/null node --test` ran **54 tests**: **53 passed**, **0 skipped/cancelled**, and the existing preview test was blocked before application assertions because the managed sandbox denied its temporary loopback bind (`listen EPERM: operation not permitted 127.0.0.1`). The full suite is not claimed as passing.
+- `env OPENSSL_CONF=/dev/null node scripts/gridwatch-check.mjs` passed across **19 JavaScript modules**, including syntax, relative imports/assets, navigation destinations, unique HTML IDs, ARIA references, CSS variables/braces, safe-rendering sinks, whitespace, focus and reduced-motion checks.
+- Editor diagnostics returned **No errors found** for the changed HTML/JavaScript files.
+- The existing automated contrast test passed. Additional token arithmetic checked navy on golden yellow (**10.44:1**), white on navy (**15.99:1**), white on indigo (**11.06:1**), indigo on its pale info surface (**9.89:1**), muted on white (**7.58:1**) and semantic status text on pale status surfaces (success **6.81:1**, danger **5.91:1**, warning **4.84:1**). These checks are lightweight calculations, not a comprehensive WCAG audit.
+- Browser smoke check against the existing local preview server: Home/About rendered; grouped mobile navigation expanded and closed; route-change heading focus was observed; and `document.documentElement.scrollWidth` matched the viewport at **320, 390, 768, 1024 and 1440px**. This did not exercise a live backend account, screen reader or standards validator.
+
+### Files changed
+
+- [index.html](./index.html)
+- [gridwatch-tokens.css](./assets/css/gridwatch-tokens.css)
+- [gridwatch-base.css](./assets/css/gridwatch-base.css)
+- [gridwatch-components.css](./assets/css/gridwatch-components.css)
+- [gridwatch-layout.css](./assets/css/gridwatch-layout.css)
+- [gridwatch-mark.svg](./assets/images/gridwatch-mark.svg)
+- [gridwatch-app.js](./assets/js/gridwatch-app.js)
+- [gridwatch-ui.js](./assets/js/gridwatch-ui.js)
+- [gridwatch-views.js](./assets/js/gridwatch-views.js)
+- [gridwatch-foundation.test.js](./tests/gridwatch-foundation.test.js)
+- [README.md](./README.md)
+- [REQUIREMENTS.md](./REQUIREMENTS.md)
+- [AI_LOG.md](./AI_LOG.md)
+
+### Remaining limitations and required student verification
+
+Comprehensive WCAG/standards validation, screen-reader behavior, browser visual checks at 320/390/768/1024/1440px, zoom/reflow, reduced-motion emulation, live API error paths, duplicate-confirmation refresh behavior, multi-page pagination, GitHub Pages assets/hash routes and deployed Render CORS remain unverified by Codex. The public feed still cannot know a prior confirmation after refresh because the contract does not expose that user-scoped state; only the authoritative duplicate response can report it. The student should follow the Phase F5 checklist in [README.md](./README.md), repeat the existing F1–F4 route/auth/profile/report/confirmation/summary/tips/bookmark/admin flows with dedicated local accounts, inspect Network payloads, and run local `git diff --check` once Git developer tools are available.
+
+## 2026-12-21 — Final F5 visual and content refinement
+
+### Scope
+
+This narrowly scoped pass was based on student desktop and Safari 390 × 844 screenshots. The accepted F5 palette, independent branding, grouped navigation and application behavior were preserved. No backend, API contract, authentication, authorization, database or business-logic changes were made.
+
+### Changes
+
+- Replaced outdated future-phase wording on the Home, About the Project and Profile views with present-tense descriptions of implemented F0–F4 features. Genuine limitations and the academic project disclaimer remain.
+- Changed the homepage feature cards from the prior three-column utility to `grid--two`, producing a balanced 2 × 2 desktop layout and one-column stacking below 48rem without changing card content or links.
+- Set native selects to the existing 48px form-control height with aligned padding and line-height while retaining native appearance and keyboard interaction.
+- Kept the current grouped navigation architecture unchanged.
+
+### Verification
+
+The final `env OPENSSL_CONF=/dev/null node --test` passed **54/54 tests** after rerunning with loopback access. The final `env OPENSSL_CONF=/dev/null node scripts/gridwatch-check.mjs` passed across **19 JavaScript modules**. Safari-native select rendering, comprehensive accessibility validation and the live-backend flows remain manual student checks. The initial sandbox-only test attempt reported 53 passes and a preview-test `listen EPERM`; the elevated rerun resolved that environment restriction without source changes.
+
+## 2026-12-21 — Student-supplied completed local F5 verification
+
+This section records verification personally performed by the student on 21 December 2026. It is distinct from Codex's implementation work and automated checks.
+
+### Automated verification
+
+- All **54 frontend tests passed**.
+- Static consistency checks passed across **19 JavaScript modules**.
+- The earlier sandbox loopback restriction blocked the preview test before assertions. During the approved rerun, loopback access was available and the complete 54-test suite passed. The initial limitation and successful rerun are recorded separately rather than conflated.
+
+### Manual verification
+
+- I verified the navy and golden-yellow visual identity; the balanced desktop 2 × 2 homepage feature grid; the mobile single-column layout; updated Home, About and Profile content; consistent native select sizing in Safari; grouped navigation; visible keyboard focus; and mobile layouts at **390 × 844**.
+- I confirmed public pages, backend connectivity, authentication, session persistence, safety-tip filtering and bookmarks. I confirmed basic keyboard navigation and dropdown interaction.
+- As Kwame in Accra, East Legon, I submitted a simulated outage report. I verified report filtering, prevention of self-confirmation and duplicate confirmation, and persistent community confirmation.
+- The area summary returned **1 report, 1 outage, 0 power-available reports and 0 low-voltage reports**, with **1 community confirmation** and pending administrator verification.
+- I verified administrator dashboard metrics, report verification, soft removal and retained moderation history; advisory category filtering, publication and unpublication; and all three administrator routes under administrator, community-user and logged-out sessions.
+- I restored the local public feed to **0 reports** and public safety tips to **10 published items**.
+
+### F5 acceptance status
+
+Based on this evidence, F5-01 through F5-04, F5-06, F5-07 and F5-08 are locally passed. F5-05 is passed for the observed basic keyboard, focus and responsive behaviors only; it does not claim comprehensive WCAG or screen-reader compliance.
+
+### Remaining limitations
+
+The confirmation action can reappear after refresh because the public feed does not expose user-scoped confirmation state; duplicate prevention remains server-authoritative. Comprehensive WCAG and screen-reader testing, broader browser and zoom testing, unverified live API edge cases, pagination testing and GitHub Pages deployment remain pending. No production integration or comprehensive accessibility compliance is claimed. The local public feed and safety-tip state were restored to 0 reports and 10 published items after verification.
