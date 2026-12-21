@@ -2,12 +2,12 @@
 
 Community electricity outage reporting, monitoring and safety advisory application for Ghana. A Level 300 Computer Science Web Technologies examination project.
 
-**Current phase: F3 — Safety Tips and Bookmarks.** F0's landing page, F1 account/profile functionality and F2 power-reporting functionality remain available. Public safety tips, server-driven category/search filters and pagination, authenticated bookmark actions and a protected Saved tips page are implemented. Administrative dashboards remain a future phase.
+**Current phase: F4 — Administration.** F0's landing page, F1 account/profile functionality, F2 power-reporting functionality and F3 safety tips/bookmarks remain available. F4 adds admin-only dashboards, report moderation, official advisory management and server-derived metrics. Student local-backend verification was supplied for 21 December 2026; comprehensive accessibility, additional edge cases and deployed-origin acceptance remain pending.
 
 - Frontend repository: <https://github.com/Mr-Addo/gridwatchgh-frontend>
 - Backend repository: <https://github.com/Mr-Addo/gridwatchgh-backend>
 - Planned frontend deployment: <https://mr-addo.github.io/gridwatchgh-frontend/>
-- Working branch supplied by the student: `feature/f3-gridwatch-tips`.
+- Working branch supplied by the student: `feature/f4-gridwatch-admin`.
 
 ## Run locally
 
@@ -39,15 +39,16 @@ The landing and About views work with the backend offline. To test a successful 
 | [gridwatch-auth.js](./assets/js/gridwatch-auth.js) | Registration/login validation, authenticated state, sessionStorage token lifecycle and protected requests |
 | [gridwatch-outages.js](./assets/js/gridwatch-outages.js) | Canonical outage statuses, report validation, recency and confirmation eligibility helpers |
 | [gridwatch-tips.js](./assets/js/gridwatch-tips.js) | Tip query construction, pagination/response validation, bookmark identifiers and official-status labels |
+| [gridwatch-admin.js](./assets/js/gridwatch-admin.js) | Administrative filters, positive identifiers, advisory payload validation and server-response shape checks |
 | [gridwatch-router.js](./assets/js/gridwatch-router.js) | Hash resolution and hashchange lifecycle |
 | [gridwatch-ui.js](./assets/js/gridwatch-ui.js) | Text-only DOM helpers, status labels, messages and reusable states |
-| [gridwatch-views.js](./assets/js/gridwatch-views.js) | Trusted template rendering, authentication/profile views, public outage/tip feeds, protected reports, summaries and saved tips |
+| [gridwatch-views.js](./assets/js/gridwatch-views.js) | Trusted template rendering, authentication/profile views, public feeds, protected community views, and admin dashboard/moderation/advisory views |
 | [gridwatch-app.js](./assets/js/gridwatch-app.js) | Initialization, session restoration, authenticated navigation, logout, mobile menu, page title and focus management |
 | [gridwatch-serve.mjs](./scripts/gridwatch-serve.mjs) | Dependency-free local static preview |
 | [gridwatch-check.mjs](./scripts/gridwatch-check.mjs) | Lightweight source consistency checks |
 | [tests/](./tests/) | Node built-in isolated tests |
 
-The supported routes are `#/` (home), `#/about`, `#/register`, `#/login`, `#/profile`, public `#/updates` and `#/tips`, protected `#/report`, `#/my-area` and `#/saved`. `#/outages` and `#/summary` are compatibility aliases for the updates and area-summary views. Unknown hashes show a recovery view with a working home link. All assets and module imports are relative, so refresh and browser back/forward do not require server-side route rewriting. A `.nojekyll` marker keeps this a plain static deployment. No service worker or external CDN/font dependency is introduced.
+The supported routes are `#/` (home), `#/about`, `#/register`, `#/login`, `#/profile`, public `#/updates` and `#/tips`, protected `#/report`, `#/my-area` and `#/saved`, and admin-only `#/admin`, `#/admin/outages` and `#/admin/tips`. `#/outages` and `#/summary` are compatibility aliases for the updates and area-summary views. Unknown hashes show a recovery view with a working home link. All assets and module imports are relative, so refresh and browser back/forward do not require server-side route rewriting. A `.nojekyll` marker keeps this a plain static deployment. No service worker or external CDN/font dependency is introduced.
 
 ### Design system and accessibility
 
@@ -58,6 +59,7 @@ The supported routes are `#/` (home), `#/about`, `#/register`, `#/login`, `#/pro
 - Skip link, landmarks, logical headings, 44px-or-larger main controls, visible focus, active-page indication, mobile menu state and Escape handling, route-change heading focus, and reduced-motion rules are implemented.
 - Connection results update an existing polite live region. Pending checks disable duplicate activation and show loading text. Leaving About aborts a pending request and prevents stale UI updates.
 - Tip cards render published server content as text nodes, show the server-owned `isOfficial` value without inference, expose labelled bookmark controls, and use explicit loading, success, error and empty states.
+- Admin cards render report and advisory values as text nodes, preserve the separate community-confirmation and verification states, expose explicit removal confirmation, and provide loading, empty, error and stale-response handling.
 
 ### API dependency and client behavior
 
@@ -80,6 +82,8 @@ F2 integrates public **GET `/api/outages`** with city, neighbourhood, canonical 
 
 F3 integrates public **GET `/api/tips`** with category, search, page and limit query parameters; protected **GET `/api/tips/bookmarks`**, **POST `/api/tips/:id/bookmark`** and **DELETE `/api/tips/:id/bookmark`**. Bookmark state is refreshed from the server, not inferred from local content. The UI handles duplicate `409`, missing `404`, expired `401`, successful `201` bookmark responses and successful `204` removal responses. The server remains authoritative for published visibility, timestamps and `isOfficial`.
 
+F4 integrates protected **GET `/api/admin/metrics`**, **GET `/api/admin/outages`**, **PATCH `/api/admin/outages/:id/verify`**, **DELETE `/api/admin/outages/:id`**, **GET/POST `/api/admin/tips`** and **PATCH `/api/admin/tips/:id`**. Admin routes use the authenticated profile's server-returned `role` for visibility and route presentation; backend authorization remains authoritative. Metrics display the returned `totalReports`, `registeredUsers`, `activeOutageAreaCount`, `activeOutageAreas` and fixed `windowHours: 24` without client recalculation. Moderation supports the contract filters, server pagination, removed history, explicit removal confirmation and `204` handling. New advisory payloads contain only `title`, `content`, `category` and `isPublished` (default `false`); existing advisory edits contain only the allowed editable fields and preserve server-owned status, identifiers, timestamps and audit data.
+
 ### Session and security decisions
 
 - A successful register/login response establishes the in-memory authenticated user and stores only the JWT in `sessionStorage` under the module-owned key `gridwatchgh.auth.token`. `sessionStorage` keeps the session scoped to a browser tab and is cleared when that tab's storage context ends; it does not provide XSS protection because JavaScript can read it. Strong output encoding, no HTML injection sinks, no credential logging and backend authorization remain required safeguards.
@@ -87,6 +91,7 @@ F3 integrates public **GET `/api/tips`** with category, search, page and limit q
 - Authenticated tip actions reuse the same bearer-aware store. A public tips view refreshes its bookmark IDs from `GET /api/tips/bookmarks`; the Saved tips view uses the paginated server response directly. Bookmark conflicts, missing resources and expiry are rendered as readable text, and a `401` clears the session through the existing auth lifecycle.
 - The frontend uses the server-returned profile role only for presentation. It never decodes or trusts a JWT role claim for authorization. The backend must enforce all permissions.
 - Login uses the same form for regular and administrator accounts and gives the same invalid-credentials message for unknown emails and wrong passwords. Rate limits, duplicate email conflicts, validation errors, server failures and offline/timeout states are rendered as readable text.
+- Admin requests reuse the bearer-aware auth store. A `401` clears the tab session and redirects to Login; a `403` stays a readable permission error without exposing admin content. Guest and community direct hashes are redirected before admin views render, and admin navigation is hidden unless the authoritative profile role is `admin`.
 
 ## Verification commands
 
@@ -167,6 +172,57 @@ The following local verification was performed by the student. It is separate fr
 - Comprehensive accessibility and standards audits remain outstanding.
 - Multi-page pagination, other unverified browser/API edge cases, and deployed GitHub Pages verification remain outstanding. No F4 work or deployed success is claimed.
 
+### Recorded Phase F4 verification — 2026-12-21
+
+- **Agent-executed focused tests:** `OPENSSL_CONF=/dev/null node --test tests/gridwatch-admin.test.js tests/gridwatch-api.test.js tests/gridwatch-auth.test.js tests/gridwatch-foundation.test.js tests/gridwatch-outages.test.js tests/gridwatch-tips.test.js` passed **52 tests** with zero failures, skips or cancellations. The new F4 tests cover administrative filters and false-valued query parameters, pagination shape checks, positive identifier rejection, new/edit advisory payloads, endpoint methods and bearer propagation, `204` removal, authoritative metrics/verification responses, `401` session clearing, `403` retention and safe rendering/role-route source checks.
+- **Agent-executed static checks:** `OPENSSL_CONF=/dev/null node scripts/gridwatch-check.mjs` passed across **19 JavaScript modules**, including relative imports, navigation, unique IDs, ARIA references, CSS tokens/braces, safe-rendering sinks, whitespace and focus/reduced-motion rules.
+- **Full-suite result:** `OPENSSL_CONF=/dev/null node --test` ran **53 tests**: **52 passed** and the existing preview test was blocked before application assertions because the managed sandbox denied its temporary loopback bind (`listen EPERM: operation not permitted 127.0.0.1`). The full suite is not claimed as passing.
+- **Additional requested checks:** exact `node --test` and `node scripts/gridwatch-check.mjs` were also attempted; this environment's Node process requires `OPENSSL_CONF=/dev/null` because its default macOS OpenSSL configuration access is denied. `git diff --check` and explicit new-file whitespace/EOF checks are recorded separately after execution.
+- **Scope:** no backend files, credentials, deployment configuration, database records, commits, pushes, merges, deployments or F5 work were performed. Backend authorization remains authoritative and no live API/browser/manual verification was performed by Codex.
+
+#### F4 manual acceptance steps
+
+Student local-backend verification for the supported F4 flows is recorded below. The following steps remain useful for independent reproduction and for the outstanding checks.
+
+With the documented backend running and a dedicated administrator account, verify:
+
+1. A guest opening `#/admin`, `#/admin/outages` or `#/admin/tips` is sent to Login; a community account opening those hashes is sent Home with a readable administrator-access message; admin navigation appears only for an administrator profile.
+2. Dashboard requests exactly `GET /api/admin/metrics`, shows the server-returned four metrics and active areas, keeps the fixed 24-hour label, and does not change values by counting cards locally.
+3. Moderation filters map to `city`, `neighborhood`, `status`, `verificationStatus`, `includeRemoved`, `page` and `limit`; removed history is opt-in; cards show reporter, timestamps, notes, confirmation count and separate verification/removal state; verify and remove refresh the list from the server; duplicate/repeated actions are disabled or reported safely; removal requires explicit confirmation and succeeds only for `204`.
+4. Advisory filters map to `category`, `search`, `published`, `page` and `limit`; new advisories default to unpublished and Network inspection shows no `id`, timestamps, `isOfficial` or audit fields; official existing tips can be edited and published/unpublished, while non-official tips remain read-only.
+5. Force backend `401` and `403` responses with a test setup and confirm session clearing/redirect for `401`, readable permission feedback for `403`, no stale card replacement after route changes, keyboard access, responsive layouts at 320/375/768/1440px, screen-reader labels, 200% zoom, 400% reflow and reduced motion.
+
+### Student-supplied Phase F4 verification — 2026-12-21
+
+This evidence was performed by the student against the local backend and is separate from the agent-executed results above. It was not independently re-run by Codex.
+
+#### Automated and repository checks
+
+- `node --test`: **53 passed**, with **0 failed, skipped or cancelled**.
+- `node scripts/gridwatch-check.mjs`: passed across **19 JavaScript modules**.
+- `git diff --check`: passed.
+- The earlier agent run remains recorded accurately: the managed sandbox blocked the preview test's loopback bind with `listen EPERM`, and the exact Node commands also encountered denied access to the default macOS OpenSSL configuration. Those limitations do not apply to the successful student-run results above.
+
+#### Manual local-backend verification
+
+- **Authentication and navigation:** administrator login displayed the correct server profile role; all three administrator pages were accessible to an administrator, denied to a community user and redirected unauthenticated guests to Login.
+- **Dashboard:** server-derived metrics initially showed 1 report, 4 registered users, 1 active outage area, Accra, East Legon, and the fixed 24-hour window. After removal they showed 0 reports, 4 registered users and 0 active outage areas.
+- **Report moderation:** a pending report was verified; its community confirmation count stayed at 1 and the public feed displayed administrator verification. Removal required confirmation, soft removal excluded the report from the public feed, and removed-report history returned two historical reports with verification and removal details.
+- **Advisory management:** existing official advisories were editable and general educational tips were read-only. A new unpublished official advisory was created, its title/category/content were edited, `createdAt` was preserved and `updatedAt` changed. Publishing made it publicly searchable; it was bookmarked successfully; unpublishing excluded it from public search and Saved Tips. The test advisory was left unpublished.
+- **Responsive inspection:** administrator navigation, dashboard, moderation filters, removed-report cards, advisory creation, filtering and editing forms were inspected on desktop and Safari mobile at **390 × 844**. After resetting and applying filters, removed-report history returned two reports on mobile. No blocking layout issue was observed in the supplied evidence.
+
+#### Non-blocking F5 polish items and remaining limitations
+
+- Crowded desktop administrator navigation and wrapping brand.
+- Excessively long expanded mobile administrator menu.
+- Raw category enum labels and inconsistent free-text categories.
+- Cramped mobile advisory title and badge layout.
+- Dropdown sizing and spacing consistency.
+- Presentation of lowercase server-returned area names.
+- Planned ECG-inspired colour palette, while preserving independent GridWatch branding, accessibility and existing functionality.
+- Previously recorded F2/F3 polish items remain in their phase records, including the F2 confirmation-button reappearance after refresh and the F3 category/title-badge presentation notes.
+- Comprehensive accessibility and standards audits, multi-page pagination, live API error paths and deployed GitHub Pages verification remain outstanding. No independent Codex browser/live-backend verification is claimed.
+
 ## Exact student manual verification
 
 1. In the frontend directory, run the two verification commands above. Record their real totals/output in [AI_LOG.md](./AI_LOG.md); investigate any failure before declaring F0 verified. Run `git diff --check` once your local Git/developer tools are available, and review the changed/untracked file list. Do not commit until you have reviewed it.
@@ -187,6 +243,12 @@ The student-performed F1 verification recorded above covers local registration, 
 F1 uses `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/profiles/me` and `PATCH /api/profiles/me`. The remaining outage, community, advisory and administrative features are later phases. No examination marks are claimed.
 
 See [REQUIREMENTS.md](./REQUIREMENTS.md), [AI_LOG.md](./AI_LOG.md) and [AGENTS.md](./AGENTS.md) for scope, accountability and contributor constraints.
+
+## F4 implementation inventory
+
+Modified: [README.md](./README.md), [REQUIREMENTS.md](./REQUIREMENTS.md), [AI_LOG.md](./AI_LOG.md), [index.html](./index.html), [gridwatch-auth.js](./assets/js/gridwatch-auth.js), [gridwatch-router.js](./assets/js/gridwatch-router.js), [gridwatch-views.js](./assets/js/gridwatch-views.js), [gridwatch-app.js](./assets/js/gridwatch-app.js), [gridwatch-components.css](./assets/css/gridwatch-components.css), [gridwatch-layout.css](./assets/css/gridwatch-layout.css), [gridwatch-check.mjs](./scripts/gridwatch-check.mjs).
+
+Created: [gridwatch-admin.js](./assets/js/gridwatch-admin.js) and [gridwatch-admin.test.js](./tests/gridwatch-admin.test.js).
 
 ## F3 implementation inventory
 

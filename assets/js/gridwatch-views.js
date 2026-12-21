@@ -11,6 +11,15 @@ import {
   validateOutageReportForm,
 } from './gridwatch-outages.js';
 import {
+  ADMIN_PAGE_LIMIT,
+  adminMetricsIsValid,
+  adminVerificationIsValid,
+  buildAdminOutageQuery,
+  buildAdminTipQuery,
+  isAdminPage,
+  validateAdminTipForm,
+} from './gridwatch-admin.js';
+import {
   TIP_BOOKMARK_LIMIT,
   TIP_PAGE_LIMIT,
   bookmarkIdSet,
@@ -83,6 +92,12 @@ function readableError(error, context) {
   }
   if (context === 'bookmark' && (error?.code === 'NOT_FOUND' || error?.status === 404)) {
     return 'This tip is no longer available to save.';
+  }
+  if (context?.startsWith('admin') && error?.status === 401) {
+    return 'Your administrator session has expired. Please sign in again.';
+  }
+  if (context?.startsWith('admin') && error?.status === 403) {
+    return 'The service did not grant administrator permission for this action.';
   }
   if (error?.code === 'CONFLICT' || error?.status === 409) return 'An account with that email already exists.';
   if (error?.status >= 500) return 'The service could not complete that request. Please try again.';
@@ -857,6 +872,417 @@ function renderSummary(outlet, { auth }) {
   return () => { disposed = true; controller.abort(); };
 }
 
+function adminPageInfo(data, fallbackPage) {
+  const pagination = data?.pagination || {};
+  return {
+    page: Number.isSafeInteger(pagination.page) ? pagination.page : fallbackPage,
+    totalPages: Number.isSafeInteger(pagination.totalPages) ? pagination.totalPages : 0,
+    totalItems: Number.isSafeInteger(pagination.totalItems) ? pagination.totalItems : null,
+  };
+}
+
+function setAdminPagination({ pagination, previous, next, pageText }, data, fallbackPage) {
+  const info = adminPageInfo(data, fallbackPage);
+  pagination.hidden = info.totalPages <= 1;
+  previous.disabled = info.page <= 1;
+  next.disabled = info.totalPages === 0 || info.page >= info.totalPages;
+  pageText.textContent = info.totalPages > 0 ? `Page ${info.page} of ${info.totalPages}` : '';
+  return info;
+}
+
+function redirectExpiredAdminSession(auth) {
+  auth.setNotice('Your administrator session has expired. Please sign in again.');
+  window.location.hash = '#/login';
+}
+
+function renderAdminDashboard(outlet, { auth }) {
+  const region = outlet.querySelector('[data-admin-dashboard-message]');
+  const totalReports = outlet.querySelector('[data-admin-total-reports]');
+  const registeredUsers = outlet.querySelector('[data-admin-registered-users]');
+  const activeAreaCount = outlet.querySelector('[data-admin-active-area-count]');
+  const activeAreas = outlet.querySelector('[data-admin-active-areas]');
+  let disposed = false;
+  const controller = new AbortController();
+
+  const load = async () => {
+    showMessage(region, 'Loading administrator metrics…', 'info');
+    activeAreas.replaceChildren(loadingIndicator('Loading active outage areas…'));
+    try {
+      const data = await auth.getAdminMetrics({ signal: controller.signal });
+      if (disposed) return;
+      if (!adminMetricsIsValid(data)) throw new ApiError('The service returned an unexpected metrics response.', { code: 'INVALID_RESPONSE' });
+      totalReports.textContent = String(data.totalReports);
+      registeredUsers.textContent = String(data.registeredUsers);
+      activeAreaCount.textContent = String(data.activeOutageAreaCount);
+      activeAreas.replaceChildren();
+      if (data.activeOutageAreas.length === 0) {
+        activeAreas.append(emptyState('No active outage areas.', 'The service returned no areas whose latest report is an outage within the fixed 24-hour window.'));
+      } else {
+        const list = element('ul', { className: 'admin-area-list-items' });
+        data.activeOutageAreas.forEach((area) => {
+          list.append(element('li', { text: `${area.city} · ${area.neighborhood}` }));
+        });
+        activeAreas.append(list);
+      }
+      showMessage(region, 'Administrator metrics loaded from the service.', 'success');
+    } catch (error) {
+      if (disposed || error?.code === 'ABORTED') return;
+      activeAreas.replaceChildren(emptyState('Metrics could not be loaded.', readableError(error, 'admin-metrics')));
+      if (error?.status === 401) redirectExpiredAdminSession(auth);
+      showMessage(region, readableError(error, 'admin-metrics'), 'error');
+    }
+  };
+  load();
+  return () => { disposed = true; controller.abort(); };
+}
+
+function createAdminOutageCard(report, { auth, reload }) {
+  const card = element('article', { className: 'card report-card admin-report-card' });
+  const heading = element('div');
+  heading.append(
+    element('h3', { text: `${report.city || 'Unknown city'} · ${report.neighborhood || 'Unknown neighbourhood'}`, className: 'report-location' }),
+    element('p', { text: `Reported by ${report.reporter?.displayName || 'Unknown'} · ${formatTimestamp(report.reportedAt)}`, className: 'report-meta' }),
+  );
+  const header = element('div', { className: 'report-card-header' }, [heading, statusIndicator(report.status)]);
+  card.append(header);
+  card.append(element('p', {
+    text: typeof report.notes === 'string' && report.notes.trim() ? report.notes : 'No notes provided.',
+    className: 'report-notes',
+  }));
+
+  const details = element('div', { className: 'report-details' });
+  const addDetail = (label, value) => {
+    const detail = element('div', { className: 'report-detail' });
+    detail.append(element('span', { text: label }), element('strong', { text: value }));
+    details.append(detail);
+  };
+  addDetail('Community confirmations', countText(report.communityConfirmationCount));
+  addDetail('Verification', report.verificationStatus === 'VERIFIED' ? 'Verified by an administrator' : 'Pending verification');
+  addDetail('Removal state', report.removedAt ? `Removed ${formatTimestamp(report.removedAt)}` : 'Visible');
+  card.append(details);
+
+  const actions = element('div', { className: 'report-actions admin-report-actions' });
+  const message = element('span', { className: 'form-help' });
+  message.setAttribute('role', 'status');
+  message.setAttribute('aria-live', 'polite');
+  let busy = false;
+  const setBusy = (button, label) => {
+    busy = true;
+    button.disabled = true;
+    button.replaceChildren(loadingIndicator(label));
+  };
+  const handleAction = async (button, action) => {
+    if (busy) return;
+    setBusy(button, action === 'verify' ? 'Verifying…' : 'Removing…');
+    message.textContent = '';
+    try {
+      if (action === 'verify') {
+        const result = await auth.verifyAdminOutage(report.id);
+        if (!adminVerificationIsValid(result, report.id)) throw new ApiError('The service returned an unexpected verification response.', { code: 'INVALID_RESPONSE' });
+      } else {
+        const result = await auth.removeAdminOutage(report.id);
+        if (result !== null) throw new ApiError('The service returned an unexpected removal response.', { code: 'INVALID_RESPONSE' });
+      }
+      await reload();
+    } catch (error) {
+      if (error?.status === 401) {
+        redirectExpiredAdminSession(auth);
+        return;
+      }
+      message.textContent = readableError(error, `admin-${action}`);
+      busy = false;
+      button.disabled = false;
+      button.textContent = action === 'verify' ? 'Verify report' : 'Remove report';
+    }
+  };
+
+  if (report.removedAt) {
+    actions.append(element('span', { text: 'Removed from public visibility; retained in moderation history.', className: 'verification' }));
+  } else {
+    actions.append(element('span', {
+      text: report.verificationStatus === 'VERIFIED' ? 'Verified state is server-owned.' : 'Verification does not change community confirmations.',
+      className: `verification${report.verificationStatus === 'VERIFIED' ? ' verification--verified' : ''}`,
+    }));
+    const actionArea = element('div', { className: 'button-row' });
+    if (report.verificationStatus !== 'VERIFIED') {
+      const verify = element('button', { text: 'Verify report', className: 'button button--secondary' });
+      verify.type = 'button';
+      verify.addEventListener('click', () => handleAction(verify, 'verify'));
+      actionArea.append(verify);
+    }
+    const remove = element('button', { text: 'Remove report', className: 'button button--danger' });
+    remove.type = 'button';
+    remove.addEventListener('click', () => {
+      if (!busy && window.confirm('Remove this report from public visibility? It will remain in administrative history.')) handleAction(remove, 'remove');
+    });
+    actionArea.append(remove);
+    actions.append(actionArea, message);
+  }
+  card.append(actions);
+  return card;
+}
+
+function renderAdminOutages(outlet, { auth }) {
+  const form = outlet.querySelector('[data-admin-outage-filters]');
+  const feed = outlet.querySelector('[data-admin-outage-feed]');
+  const region = outlet.querySelector('[data-admin-outage-message]');
+  const count = outlet.querySelector('[data-admin-outage-count]');
+  const pagination = outlet.querySelector('[data-admin-outage-pagination]');
+  const previous = outlet.querySelector('[data-admin-outage-previous]');
+  const next = outlet.querySelector('[data-admin-outage-next]');
+  const pageText = outlet.querySelector('[data-admin-outage-page]');
+  let disposed = false;
+  let requestId = 0;
+  let controller;
+  let currentPage = 1;
+
+  const getFilters = () => buildAdminOutageQuery({
+    city: form.elements.city.value,
+    neighborhood: form.elements.neighborhood.value,
+    status: form.elements.status.value,
+    verificationStatus: form.elements.verificationStatus.value,
+    includeRemoved: form.elements.includeRemoved.checked,
+    page: currentPage,
+    limit: ADMIN_PAGE_LIMIT,
+  });
+
+  const load = async (page = 1) => {
+    controller?.abort();
+    controller = new AbortController();
+    const thisRequest = ++requestId;
+    currentPage = page;
+    feed.replaceChildren(loadingIndicator('Loading reports for review…'));
+    showMessage(region, 'Loading reports for review…', 'info');
+    pagination.hidden = true;
+    try {
+      const data = await auth.getAdminOutages({ query: { ...getFilters(), page }, signal: controller.signal });
+      if (disposed || thisRequest !== requestId) return;
+      if (!isAdminPage(data)) throw new ApiError('The service returned an unexpected administrative report list.', { code: 'INVALID_RESPONSE' });
+      feed.replaceChildren();
+      if (data.items.length === 0) feed.append(emptyState('No reports match these filters.', 'The service returned no administrative reports for this view.'));
+      else data.items.forEach((report) => feed.append(createAdminOutageCard(report, { auth, reload: () => load(currentPage) })));
+      const info = setAdminPagination({ pagination, previous, next, pageText }, data, page);
+      currentPage = info.page;
+      count.textContent = `${data.pagination.totalItems} report${data.pagination.totalItems === 1 ? '' : 's'}`;
+      showMessage(region, data.items.length === 0 ? 'No administrative reports were returned.' : 'Reports loaded from the service.', data.items.length === 0 ? 'info' : 'success');
+    } catch (error) {
+      if (disposed || thisRequest !== requestId || error?.code === 'ABORTED') return;
+      feed.replaceChildren(emptyState('Reports could not be loaded.', readableError(error, 'admin-outages')));
+      count.textContent = '';
+      pagination.hidden = true;
+      if (error?.status === 401) redirectExpiredAdminSession(auth);
+      showMessage(region, readableError(error, 'admin-outages'), 'error');
+    }
+  };
+  const submitFilters = (event) => { event.preventDefault(); load(1); };
+  const resetFilters = () => window.setTimeout(() => load(1), 0);
+  const previousPage = () => { if (!previous.disabled) load(currentPage - 1); };
+  const nextPage = () => { if (!next.disabled) load(currentPage + 1); };
+  form.addEventListener('submit', submitFilters);
+  form.addEventListener('reset', resetFilters);
+  previous.addEventListener('click', previousPage);
+  next.addEventListener('click', nextPage);
+  load();
+  return () => {
+    disposed = true;
+    controller?.abort();
+    form.removeEventListener('submit', submitFilters);
+    form.removeEventListener('reset', resetFilters);
+    previous.removeEventListener('click', previousPage);
+    next.removeEventListener('click', nextPage);
+  };
+}
+
+function createAdminTipCard(tip, { auth, reload }) {
+  const card = element('article', { className: 'card tip-card admin-tip-card' });
+  const header = element('div', { className: 'tip-card-header' });
+  const heading = element('div', { className: 'tip-card-heading' });
+  heading.append(element('p', { text: tip.category || 'Uncategorised', className: 'eyebrow tip-category' }), element('h3', { text: tip.title || 'Untitled advisory' }));
+  header.append(heading, element('span', { text: tip.isOfficial === true ? 'Official advisory' : 'General educational tip', className: `tip-official${tip.isOfficial === true ? ' tip-official--official' : ''}` }));
+  card.append(header, element('p', { text: tip.content || 'No content was supplied.', className: 'tip-content' }));
+  card.append(element('p', { text: `Created: ${formatTimestamp(tip.createdAt)} · Updated: ${formatTimestamp(tip.updatedAt)}`, className: 'tip-meta' }));
+
+  if (tip.isOfficial !== true) {
+    card.append(element('p', { text: 'This educational tip is not an official advisory and cannot be edited through the administration endpoint.', className: 'form-help' }));
+    return card;
+  }
+
+  const form = element('form', { className: 'admin-tip-edit-form' });
+  const message = element('div', { className: 'alert alert--info form-message' });
+  message.setAttribute('role', 'status');
+  message.setAttribute('aria-live', 'polite');
+  message.hidden = true;
+  const field = (labelText, name, value, type = 'text', maxLength) => {
+    const wrapper = element('div', { className: 'form-field' });
+    const label = element('label', { text: labelText });
+    const control = type === 'textarea' ? element('textarea', { className: 'form-control' }) : element('input', { className: 'form-control' });
+    control.name = name;
+    control.value = value || '';
+    if (maxLength) control.maxLength = maxLength;
+    label.append(control);
+    wrapper.append(label);
+    return { wrapper, control };
+  };
+  const title = field('Title', 'title', tip.title, 'text', 200);
+  const category = field('Category', 'category', tip.category, 'text', 50);
+  const content = field('Content', 'content', tip.content, 'textarea', 10_000);
+  const publishedWrapper = element('div', { className: 'form-field form-check' });
+  const published = element('input');
+  published.type = 'checkbox';
+  published.name = 'isPublished';
+  published.checked = tip.isPublished === true;
+  publishedWrapper.append(published, element('label', { text: published.checked ? 'Published' : 'Unpublished' }));
+  const save = element('button', { text: 'Save advisory changes', className: 'button button--secondary' });
+  save.type = 'submit';
+  const editMessage = element('span', { className: 'form-help' });
+  editMessage.setAttribute('role', 'status');
+  editMessage.setAttribute('aria-live', 'polite');
+  form.append(message, title.wrapper, category.wrapper, content.wrapper, publishedWrapper, element('div', { className: 'form-actions' }, [save, editMessage]));
+  let submitting = false;
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (submitting) return;
+    const result = validateAdminTipForm({ title: title.control.value, category: category.control.value, content: content.control.value, isPublished: published.checked }, { partial: true });
+    if (!result.valid) {
+      showMessage(message, Object.values(result.errors).join(' '), 'error');
+      return;
+    }
+    submitting = true;
+    save.disabled = true;
+    save.replaceChildren(loadingIndicator('Saving…'));
+    editMessage.textContent = '';
+    try {
+      const updated = await auth.updateAdminTip(tip.id, result.payload);
+      if (!updated || Number(updated.id) !== Number(tip.id) || updated.isOfficial !== true) throw new ApiError('The service returned an unexpected advisory response.', { code: 'INVALID_RESPONSE' });
+      await reload();
+    } catch (error) {
+      if (error?.status === 401) {
+        redirectExpiredAdminSession(auth);
+        return;
+      }
+      editMessage.textContent = readableError(error, 'admin-tip-edit');
+      submitting = false;
+      save.disabled = false;
+      save.textContent = 'Save advisory changes';
+    }
+  });
+  card.append(form);
+  return card;
+}
+
+function renderAdminTips(outlet, { auth }) {
+  const createForm = outlet.querySelector('[data-admin-tip-create]');
+  const createMessage = outlet.querySelector('[data-admin-tip-create-message]');
+  const filters = outlet.querySelector('[data-admin-tip-filters]');
+  const feed = outlet.querySelector('[data-admin-tip-feed]');
+  const region = outlet.querySelector('[data-admin-tip-message]');
+  const count = outlet.querySelector('[data-admin-tip-count]');
+  const pagination = outlet.querySelector('[data-admin-tip-pagination]');
+  const previous = outlet.querySelector('[data-admin-tip-previous]');
+  const next = outlet.querySelector('[data-admin-tip-next]');
+  const pageText = outlet.querySelector('[data-admin-tip-page]');
+  let disposed = false;
+  let requestId = 0;
+  let controller;
+  let currentPage = 1;
+  let creating = false;
+
+  const getFilters = (page = currentPage) => {
+    const published = filters.elements.published.value;
+    return buildAdminTipQuery({
+      category: filters.elements.category.value,
+      search: filters.elements.search.value,
+      published: published === '' ? '' : published === 'true',
+      page,
+      limit: ADMIN_PAGE_LIMIT,
+    });
+  };
+  const load = async (page = 1) => {
+    controller?.abort();
+    controller = new AbortController();
+    const thisRequest = ++requestId;
+    currentPage = page;
+    feed.replaceChildren(loadingIndicator('Loading advisories…'));
+    showMessage(region, 'Loading advisories…', 'info');
+    pagination.hidden = true;
+    try {
+      const data = await auth.getAdminTips({ query: getFilters(page), signal: controller.signal });
+      if (disposed || thisRequest !== requestId) return;
+      if (!isAdminPage(data)) throw new ApiError('The service returned an unexpected advisory list.', { code: 'INVALID_RESPONSE' });
+      feed.replaceChildren();
+      if (data.items.length === 0) feed.append(emptyState('No advisories match these filters.', 'The service returned no administrative tips for this view.'));
+      else data.items.forEach((tip) => feed.append(createAdminTipCard(tip, { auth, reload: () => load(currentPage) })));
+      const info = setAdminPagination({ pagination, previous, next, pageText }, data, page);
+      currentPage = info.page;
+      count.textContent = `${data.pagination.totalItems} tip${data.pagination.totalItems === 1 ? '' : 's'}`;
+      showMessage(region, data.items.length === 0 ? 'No administrative advisories were returned.' : 'Advisories loaded from the service.', data.items.length === 0 ? 'info' : 'success');
+    } catch (error) {
+      if (disposed || thisRequest !== requestId || error?.code === 'ABORTED') return;
+      feed.replaceChildren(emptyState('Advisories could not be loaded.', readableError(error, 'admin-tips')));
+      count.textContent = '';
+      pagination.hidden = true;
+      if (error?.status === 401) redirectExpiredAdminSession(auth);
+      showMessage(region, readableError(error, 'admin-tips'), 'error');
+    }
+  };
+
+  const createTip = async (event) => {
+    event.preventDefault();
+    if (creating) return;
+    const result = validateAdminTipForm({
+      title: createForm.elements.title.value,
+      category: createForm.elements.category.value,
+      content: createForm.elements.content.value,
+      isPublished: createForm.elements.isPublished.checked,
+    });
+    if (!result.valid) {
+      showFormErrors(createForm, result.errors);
+      return;
+    }
+    clearFormErrors(createForm);
+    creating = true;
+    const submit = createForm.querySelector('[type="submit"]');
+    setSubmitting(submit, true, 'Create unpublished advisory');
+    try {
+      const created = await auth.createAdminTip(result.payload);
+      if (!created || !Number.isSafeInteger(created.id) || created.isOfficial !== true) throw new ApiError('The service returned an unexpected advisory response.', { code: 'INVALID_RESPONSE' });
+      createForm.reset();
+      showMessage(createMessage, 'Advisory created. The server assigned its official status and identifiers.', 'success');
+      await load(1);
+    } catch (error) {
+      if (error?.status === 401) {
+        redirectExpiredAdminSession(auth);
+        return;
+      }
+      showMessage(createMessage, readableError(error, 'admin-tip-create'), 'error');
+    } finally {
+      if (!disposed) {
+        creating = false;
+        setSubmitting(submit, false, 'Create unpublished advisory');
+      }
+    }
+  };
+  createForm.addEventListener('submit', createTip);
+  const submitFilters = (event) => { event.preventDefault(); load(1); };
+  const resetFilters = () => window.setTimeout(() => load(1), 0);
+  const previousPage = () => { if (!previous.disabled) load(currentPage - 1); };
+  const nextPage = () => { if (!next.disabled) load(currentPage + 1); };
+  filters.addEventListener('submit', submitFilters);
+  filters.addEventListener('reset', resetFilters);
+  previous.addEventListener('click', previousPage);
+  next.addEventListener('click', nextPage);
+  load();
+  return () => {
+    disposed = true;
+    controller?.abort();
+    createForm.removeEventListener('submit', createTip);
+    filters.removeEventListener('submit', submitFilters);
+    filters.removeEventListener('reset', resetFilters);
+    previous.removeEventListener('click', previousPage);
+    next.removeEventListener('click', nextPage);
+  };
+}
+
 export function renderView(route, outlet, { api, auth }) {
   if (route.name === 'not-found') {
     const template = document.querySelector('#not-found-template');
@@ -870,6 +1296,15 @@ export function renderView(route, outlet, { api, auth }) {
 
   const template = document.querySelector(`#${route.name}-template`);
   outlet.replaceChildren(template.content.cloneNode(true));
+  if (route.name === 'home') {
+    const notice = auth.consumeNotice();
+    if (notice) {
+      const region = element('div', { className: 'container alert alert--warning route-notice', text: notice });
+      region.setAttribute('role', 'status');
+      region.setAttribute('aria-live', 'polite');
+      outlet.prepend(region);
+    }
+  }
   outlet.querySelectorAll('[data-power-status]').forEach((node) => {
     node.replaceChildren(statusIndicator(node.dataset.powerStatus));
   });
@@ -916,5 +1351,8 @@ export function renderView(route, outlet, { api, auth }) {
   if (route.name === 'saved') return renderTips(outlet, { api, auth, saved: true });
   if (route.name === 'report') return renderOutageReport(outlet, { auth });
   if (route.name === 'summary') return renderSummary(outlet, { auth });
+  if (route.name === 'admin') return renderAdminDashboard(outlet, { auth });
+  if (route.name === 'admin-outages') return renderAdminOutages(outlet, { auth });
+  if (route.name === 'admin-tips') return renderAdminTips(outlet, { auth });
   return () => {};
 }

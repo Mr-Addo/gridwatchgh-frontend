@@ -11,6 +11,9 @@ const routes = Object.freeze({
   '/report': Object.freeze({ name: 'report', title: 'Report a power update' }),
   '/my-area': Object.freeze({ name: 'summary', title: 'My area summary' }),
   '/summary': Object.freeze({ name: 'summary', title: 'My area summary' }),
+  '/admin': Object.freeze({ name: 'admin', title: 'Administrator dashboard' }),
+  '/admin/outages': Object.freeze({ name: 'admin-outages', title: 'Report moderation' }),
+  '/admin/tips': Object.freeze({ name: 'admin-tips', title: 'Advisory administration' }),
 });
 
 export function resolveRoute(hash = '') {

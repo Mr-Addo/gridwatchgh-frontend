@@ -34,6 +34,9 @@
           <li data-auth-nav hidden><a href="#/report">Report update</a></li>
           <li data-auth-nav hidden><a href="#/my-area">My area</a></li>
           <li data-auth-nav hidden><a href="#/saved">Saved tips</a></li>
+          <li data-admin-nav hidden><a href="#/admin">Admin dashboard</a></li>
+          <li data-admin-nav hidden><a href="#/admin/outages">Moderate reports</a></li>
+          <li data-admin-nav hidden><a href="#/admin/tips">Manage advisories</a></li>
           <li data-auth-nav hidden><button class="nav-button" type="button" data-logout>Logout</button></li>
         </ul>
       </nav>
@@ -483,6 +486,100 @@
           <button class="button button--secondary" type="button" data-saved-next>Next</button>
         </nav>
       </section>
+    </section>
+  </template>
+
+  <template id="admin-template">
+    <section class="container section admin-page" aria-labelledby="admin-title">
+      <div class="page-intro">
+        <p class="eyebrow">Administrator tools</p>
+        <h1 id="admin-title" tabindex="-1">GridWatch oversight.</h1>
+        <p class="lead">Review server-derived project metrics and move directly to moderation or advisory management.</p>
+      </div>
+      <div class="alert alert--info form-message" data-admin-dashboard-message role="status" aria-live="polite" aria-atomic="true"></div>
+      <section aria-labelledby="admin-metrics-title">
+        <div class="feed-heading"><div><p class="eyebrow">Service snapshot</p><h2 id="admin-metrics-title">Dashboard metrics</h2></div><span class="feed-count">Fixed previous 24-hour window</span></div>
+        <div class="summary-stats admin-metrics">
+          <dl class="card summary-stat"><dt>Total reports</dt><dd data-admin-total-reports>—</dd></dl>
+          <dl class="card summary-stat"><dt>Registered users</dt><dd data-admin-registered-users>—</dd></dl>
+          <dl class="card summary-stat"><dt>Active outage areas</dt><dd data-admin-active-area-count>—</dd></dl>
+          <dl class="card summary-stat"><dt>Window</dt><dd data-admin-window>24 hours</dd></dl>
+        </div>
+      </section>
+      <section class="card admin-area-card" aria-labelledby="admin-areas-title">
+        <p class="eyebrow">Server-returned areas</p>
+        <h2 id="admin-areas-title">Active outage areas</h2>
+        <div class="admin-area-list" data-admin-active-areas></div>
+      </section>
+      <div class="button-row admin-actions">
+        <a class="button button--primary" href="#/admin/outages">Moderate outage reports <span aria-hidden="true">↗</span></a>
+        <a class="button button--secondary" href="#/admin/tips">Manage safety advisories <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+  </template>
+
+  <template id="admin-outages-template">
+    <section class="container section admin-page" aria-labelledby="admin-outages-title">
+      <div class="page-intro">
+        <p class="eyebrow">Administration · moderation</p>
+        <h1 id="admin-outages-title" tabindex="-1">Review outage reports.</h1>
+        <p class="lead">Verification and community confirmation are separate server-owned states. Removed reports remain available in history.</p>
+      </div>
+      <div class="reports-layout">
+        <form class="card filter-card" data-admin-outage-filters novalidate aria-labelledby="admin-outage-filter-title">
+          <p class="eyebrow">Moderation filters</p>
+          <h2 id="admin-outage-filter-title">Find reports.</h2>
+          <div class="form-field"><label for="admin-outage-city">City</label><input class="form-control" id="admin-outage-city" name="city" type="text" maxlength="120"></div>
+          <div class="form-field"><label for="admin-outage-neighborhood">Neighbourhood</label><input class="form-control" id="admin-outage-neighborhood" name="neighborhood" type="text" maxlength="120"></div>
+          <div class="form-field"><label for="admin-outage-status">Report status</label><select class="form-control" id="admin-outage-status" name="status"><option value="">All statuses</option><option value="POWER_ON">Power available</option><option value="OUTAGE">Power outage</option><option value="LOW_VOLTAGE">Low voltage / unstable</option></select></div>
+          <div class="form-field"><label for="admin-outage-verification">Verification</label><select class="form-control" id="admin-outage-verification" name="verificationStatus"><option value="">All verification states</option><option value="PENDING">Pending</option><option value="VERIFIED">Verified</option></select></div>
+          <div class="form-field form-check"><input id="admin-outage-removed" name="includeRemoved" type="checkbox"><label for="admin-outage-removed">Include removed-report history</label></div>
+          <div class="form-actions"><button class="button button--primary" type="submit">Apply filters</button><button class="button button--secondary" type="reset">Reset</button></div>
+        </form>
+        <section class="feed-panel" aria-labelledby="admin-outage-feed-title">
+          <div class="feed-heading"><div><p class="eyebrow">Newest first</p><h2 id="admin-outage-feed-title">Reports for review</h2></div><span class="feed-count" data-admin-outage-count></span></div>
+          <div class="alert alert--info form-message" data-admin-outage-message role="status" aria-live="polite" aria-atomic="true"></div>
+          <div class="admin-report-list" data-admin-outage-feed></div>
+          <nav class="pagination" data-admin-outage-pagination aria-label="Administrative outage report pages" hidden><button class="button button--secondary" type="button" data-admin-outage-previous>Previous</button><span data-admin-outage-page aria-live="polite"></span><button class="button button--secondary" type="button" data-admin-outage-next>Next</button></nav>
+        </section>
+      </div>
+    </section>
+  </template>
+
+  <template id="admin-tips-template">
+    <section class="container section admin-page" aria-labelledby="admin-tips-title">
+      <div class="page-intro">
+        <p class="eyebrow">Administration · advisories</p>
+        <h1 id="admin-tips-title" tabindex="-1">Manage safety guidance.</h1>
+        <p class="lead">Create official advisories, edit server-approved fields and control publication without changing server-owned identity or audit data.</p>
+      </div>
+      <div class="admin-tip-layout">
+        <div class="stack">
+          <form class="card form-card" data-admin-tip-create novalidate aria-labelledby="admin-tip-create-title">
+            <p class="eyebrow">New advisory</p><h2 id="admin-tip-create-title">Write guidance.</h2>
+            <div class="alert alert--info form-message" data-admin-tip-create-message role="status" aria-live="polite" aria-atomic="true" hidden></div>
+            <div class="form-field"><label for="admin-tip-create-title-field">Title</label><input class="form-control" id="admin-tip-create-title-field" name="title" type="text" maxlength="200" required aria-describedby="admin-tip-create-title-error"><span class="form-error" id="admin-tip-create-title-error"></span></div>
+            <div class="form-field"><label for="admin-tip-create-category">Category</label><input class="form-control" id="admin-tip-create-category" name="category" type="text" maxlength="50" required aria-describedby="admin-tip-create-category-error"><span class="form-error" id="admin-tip-create-category-error"></span></div>
+            <div class="form-field"><label for="admin-tip-create-content">Content</label><textarea class="form-control" id="admin-tip-create-content" name="content" maxlength="10000" required aria-describedby="admin-tip-create-content-error"></textarea><span class="form-error" id="admin-tip-create-content-error"></span></div>
+            <div class="form-field form-check"><input id="admin-tip-create-published" name="isPublished" type="checkbox"><label for="admin-tip-create-published">Publish immediately</label></div>
+            <button class="button button--primary form-submit" type="submit">Create advisory</button>
+            <p class="form-footnote">New advisories are official on the server. Publication defaults to unpublished.</p>
+          </form>
+          <form class="card filter-card" data-admin-tip-filters novalidate aria-labelledby="admin-tip-filter-title">
+            <p class="eyebrow">Advisory filters</p><h2 id="admin-tip-filter-title">Find tips.</h2>
+            <div class="form-field"><label for="admin-tip-filter-category">Category</label><input class="form-control" id="admin-tip-filter-category" name="category" type="text" maxlength="50"></div>
+            <div class="form-field"><label for="admin-tip-filter-search">Search title or content</label><input class="form-control" id="admin-tip-filter-search" name="search" type="search" maxlength="200"></div>
+            <div class="form-field"><label for="admin-tip-filter-published">Publication</label><select class="form-control" id="admin-tip-filter-published" name="published"><option value="">All publication states</option><option value="true">Published</option><option value="false">Unpublished</option></select></div>
+            <div class="form-actions"><button class="button button--primary" type="submit">Apply filters</button><button class="button button--secondary" type="reset">Reset</button></div>
+          </form>
+        </div>
+        <section class="feed-panel" aria-labelledby="admin-tip-feed-title">
+          <div class="feed-heading"><div><p class="eyebrow">Newest first</p><h2 id="admin-tip-feed-title">Advisories</h2></div><span class="feed-count" data-admin-tip-count></span></div>
+          <div class="alert alert--info form-message" data-admin-tip-message role="status" aria-live="polite" aria-atomic="true"></div>
+          <div class="tip-list" data-admin-tip-feed></div>
+          <nav class="pagination" data-admin-tip-pagination aria-label="Administrative advisory pages" hidden><button class="button button--secondary" type="button" data-admin-tip-previous>Previous</button><span data-admin-tip-page aria-live="polite"></span><button class="button button--secondary" type="button" data-admin-tip-next>Next</button></nav>
+        </section>
+      </div>
     </section>
   </template>
 
