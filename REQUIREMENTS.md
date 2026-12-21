@@ -4,7 +4,7 @@ Level 300 Computer Science Web Technologies examination project. This is fronten
 
 ## F0 implementation and verification
 
-“Implemented” records source changes. Verification status distinguishes automated checks from student-performed manual checks; it does not claim comprehensive accessibility auditing or live deployment.
+“Implemented” records source changes. Verification status distinguishes automated checks from student-performed manual checks; the final production evidence is recorded in the dated submission section and does not claim comprehensive accessibility auditing or unrestricted production readiness.
 
 | ID | Requirement | Implementation | Verification status |
 | --- | --- | --- | --- |
@@ -106,6 +106,18 @@ Outstanding checks are comprehensive accessibility/standards auditing, multi-pag
 | F5-07 | Tests, documentation and scope | Added focused category-label coverage and updated README, requirements and AI log with design decisions, actual agent results, limitations and student checklist | **Passed**: all 54 frontend tests passed after the approved loopback rerun, and static checks passed across 19 JavaScript modules |
 | F5-08 | Final visual/content refinement | Updated stale public copy, changed the homepage feature section to a balanced desktop 2 × 2 grid with responsive stacking, and standardized native select sizing without changing behavior | **Passed locally**: I verified the updated Home, About and Profile content, balanced feature layout and Safari-native select sizing |
 
+### Final local and production evidence — 21 December 2026
+
+I personally completed the final local and production verification for the frontend. These results update the current F5 status while preserving the historical implementation records above.
+
+- **Deployment:** GitHub Pages was configured to deploy from `main` and the repository root with HTTPS enforced. The initial build and deployment workflow succeeded. The live frontend is [https://mr-addo.github.io/gridwatchgh-frontend/](https://mr-addo.github.io/gridwatchgh-frontend/) and the live backend API is [https://gridwatchgh-backend.onrender.com/api](https://gridwatchgh-backend.onrender.com/api).
+- **Production connectivity:** the About connection check succeeded; Render health returned HTTP `200`, `status: ok` and `database: connected`; the permitted GitHub Pages origin returned HTTP `200` with the expected CORS header; and a disallowed origin returned HTTP `403`.
+- **Production manual flows:** I verified registration, login, profile persistence, protected routes, outage reporting, public feed/filtering, confirmation and duplicate prevention, area summaries, safety-tip filtering/search, bookmarks and account isolation. I also verified administrator authentication, dashboard metrics, report verification/removal/history, advisory creation/editing/publication/unpublication and final desktop/mobile browser behavior.
+- **Production dataset:** 3 registered users, 0 public outage reports, 0 active outage areas, 9 published safety tips, 10 total administrator tips/advisories, 1 unpublished advisory, 1 removed demonstration report retained in history, Resident One with 0 bookmarks and Resident Two with 1 bookmark. The demonstration report used a fictional area and was labelled as simulated academic testing.
+- **Terminal evidence:** frontend commit `617fd13`, backend commit `3a20ad1`, frontend tests **54/54 passed**, backend tests **92/92 passed**, backend `npm audit` reported **0 vulnerabilities**, frontend static checks passed across **19 JavaScript modules**, and both repositories passed Git whitespace checks before documentation branches were created.
+
+The production evidence supports marking deployed functionality as verified. It does not claim full WCAG compliance, comprehensive screen-reader/accessibility testing, exhaustive browser compatibility or unrestricted production readiness. Remaining limitations include confirmation-button reappearance after refresh, broader browser and zoom/reflow testing, unverified API edge cases, pagination testing and hosting/platform constraints.
+
 ## Conflicts and open questions found before implementation
 
 - Backend guidance requires CommonJS; this frontend explicitly requires ES modules. Apply each rule in its own repository.
@@ -121,12 +133,12 @@ Outstanding checks are comprehensive accessibility/standards auditing, multi-pag
 - [x] COM-01 and COM-05: same-area confirmations and profile-scoped 24-hour area summary integrated on the frontend; student verification recorded for the listed F2 flows.
 - [x] COM-02–COM-04: published safety guides, category/search filtering and authenticated bookmarks integrated in F3; targeted local student verification is recorded, while broader browser/API acceptance remains pending.
 - [x] ADM-01–ADM-08: authorized moderation, official advisories and real metrics integrated on the frontend; targeted student local-backend verification is recorded below.
-- [x] F5-01–F5-08: styling, navigation, responsive presentation, category labels, accessibility foundations, authoritative feedback boundaries and documentation locally verified on 21 December 2026; comprehensive browser/standards acceptance remains pending.
+- [x] F5-01–F5-08: styling, navigation, responsive presentation, category labels, accessibility foundations, authoritative feedback boundaries and documentation verified locally and supported by the final production checks on 21 December 2026; comprehensive browser/standards acceptance remains pending.
 - [x] TECH-05: full HTML/CSS/vanilla JS frontend integration across F0–F5 slices; comprehensive accessibility and end-to-end acceptance remain pending.
-- [ ] TECH-08: GitHub Pages deployment and browser evidence.
+- [x] TECH-08: GitHub Pages deployment and browser evidence verified on the deployed frontend, including refreshes and relative assets at desktop and 390 × 844 mobile viewport.
 - [ ] End-to-end accessibility, integration and examination acceptance.
 
-The student supplied evidence for the deployed backend (92 tests, zero audit vulnerabilities, migrations/nine seeded tips, Render commit `3a20ad1`, health/database/CORS/admin checks and restricted external database access). This has not been independently verified by Codex and does not satisfy frontend acceptance.
+Earlier backend evidence was supplied separately. The final local and production frontend verification is recorded above; Codex did not independently reproduce the student's production browser or deployment checks.
 
 ## Acceptance checklist
 
@@ -137,9 +149,9 @@ The student supplied evidence for the deployed backend (92 tests, zero audit vul
 - [x] Student records targeted F3 verification for public tips, filters, timestamps/official indicators, guest sign-in prompts, bookmark persistence, Saved tips protection and desktop/mobile rendering.
 - [x] Student verifies F4 guest/community/admin route guards, dashboard metrics, moderation filters/actions/history, advisory creation/editing/publication and responsive layouts against the local backend; the supplied evidence is recorded below.
 - [ ] Student completes comprehensive F4 accessibility/standards checks, multi-page pagination and live API error-path checks (`401`/`403`/`409`, network and stale responses).
-- [ ] Student completes the F5 checklist for 320/390/768/1024/1440 widths, grouped navigation, keyboard/screen-reader behavior, zoom/reflow, reduced motion, category payload preservation and duplicate-confirmation limitation.
-- [ ] Student verifies F3 multi-page pagination, duplicate/missing/expired and other browser/API edge outcomes, comprehensive accessibility/standards behavior and deployed GitHub Pages integration.
+- [x] Student completes the documented F5 local and production checks for the implemented feature flows, grouped navigation, visible focus, 390 × 844 responsive behavior, category presentation and duplicate-confirmation limitation; comprehensive screen-reader, zoom/reflow and broader viewport checks remain outstanding.
+- [ ] I verify F3 multi-page pagination, duplicate/missing/expired and other browser/API edge outcomes, and comprehensive accessibility/standards behavior. GitHub Pages integration is verified in the final production record above.
 - [ ] Student verifies remaining edge cases, including the known confirmation-button reappearance after refresh, beyond the documented duplicate-response behavior.
 - [ ] Student verifies safe request cancellation.
-- [ ] Student deploys and verifies GitHub Pages assets, hash refresh and Render CORS.
-- [ ] Student reviews AI-generated code and writes their own examination reflection.
+- [x] Student deploys and verifies GitHub Pages assets, hash refresh and Render CORS; the allowed origin returned HTTP 200 and the disallowed origin returned HTTP 403.
+- [x] Student reviews AI-generated code and records their own examination reflection in the final submission documentation.
