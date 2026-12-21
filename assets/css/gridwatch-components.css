@@ -39,6 +39,20 @@ textarea.form-control { min-height: 8rem; resize: vertical; }
 .form-help, .form-error { font-size: .85rem; }
 .form-help { color: var(--color-muted); }
 .form-error { color: var(--color-outage); }
+.form-message { margin-bottom: var(--space-5); }
+.form-message[hidden] { display: none; }
+.form-card { max-width: 42rem; }
+.form-card--compact { max-width: 34rem; }
+.form-submit { margin-top: var(--space-6); }
+.form-footnote { margin-top: var(--space-5); color: var(--color-muted); font-size: .9rem; }
+.form-divider { display: flex; justify-content: space-between; gap: var(--space-4); margin-block: var(--space-7) var(--space-5); padding-top: var(--space-5); border-top: 1px solid var(--color-line); color: var(--color-muted); font-size: .75rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.form-intro { margin-bottom: var(--space-6); color: var(--color-muted); font-size: .9rem; }
+.password-control { position: relative; }
+.password-control .form-control { padding-right: 7rem; }
+.password-toggle { position: absolute; top: 50%; right: .7rem; min-height: 36px; padding: .35rem .55rem; transform: translateY(-50%); border: 0; border-radius: var(--radius-small); background: transparent; color: var(--color-info); font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer; }
+.password-toggle:hover { background: var(--color-info-soft); }
+.form-actions { display: flex; flex-wrap: wrap; gap: var(--space-4); margin-top: var(--space-6); }
+.form-actions .button { min-width: 8rem; }
 fieldset { min-width: 0; margin: 0; padding: var(--space-5); border: 1px solid var(--color-control); border-radius: var(--radius-small); }
 /* Wrap tables in a labelled, keyboard-focusable .table-scroll region. */
 .table-scroll { max-width: 100%; overflow-x: auto; border: 1px solid var(--color-line); border-radius: var(--radius-small); }

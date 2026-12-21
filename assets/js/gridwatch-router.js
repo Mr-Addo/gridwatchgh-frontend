@@ -1,6 +1,9 @@
 const routes = Object.freeze({
   '/': Object.freeze({ name: 'home', title: 'Community power awareness' }),
   '/about': Object.freeze({ name: 'about', title: 'About the project' }),
+  '/register': Object.freeze({ name: 'register', title: 'Create your account' }),
+  '/login': Object.freeze({ name: 'login', title: 'Sign in' }),
+  '/profile': Object.freeze({ name: 'profile', title: 'Your profile' }),
 });
 
 export function resolveRoute(hash = '') {
